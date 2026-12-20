@@ -1,5 +1,10 @@
 # Release notes
 
+## 0.2.1
+- Neon Tanks is now playable on GitHub Pages.
+- If a browser can't start 3D graphics, the game now says so and suggests what to try, instead of showing a vague error.
+- The warp tube hint on the title screen matches how warps work now.
+
 ## 0.2
 - Levels now get steadily harder, the way a falling-block puzzle speeds up: each level brings faster, more accurate hunters that fire more often, plus one more hunter roughly every level.
 - Warp tubes take you up to the next multiple of 5 (levels 1 to 4 go to 5, 5 to 9 go to 10, and so on).

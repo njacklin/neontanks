@@ -162,7 +162,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
       <span style="color:#3ab8ff"><i></i>Speed</span>
       <span style="color:#ffe14a"><i></i>Rapid fire</span>
       <span style="color:#ff6bd8"><i></i>Cloak</span>
-      <span style="color:#ff4fd8"><i></i>Warp tube: drive into its mouth to skip 2 levels</span>
+      <span style="color:#ff4fd8"><i></i>Warp tube: drive into its mouth to jump ahead</span>
     </div>
   </div>
   <div class="card" id="scrPause" style="display:none">
@@ -262,7 +262,14 @@ const save = (k, v) => { try { store && store.setItem(k, JSON.stringify(v)); } c
 
 // ---------- renderer ----------
 const canvas = $('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (err) {
+  window.__shardlineReady = true;
+  const l = document.getElementById('load');
+  if (l) l.textContent = 'This browser could not start 3D graphics (WebGL). Try another browser, or turn on hardware acceleration in its settings.';
+  throw err;
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
