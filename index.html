@@ -204,6 +204,18 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 {
 const $ = id => document.getElementById(id);
+
+// ---------- tunable settings ----------
+// One place for numbers worth tweaking. More settings will move here over time.
+const CONFIG = {
+  trail: {
+    player: { points: 18, life: 0.45 },   // how many trail segments, and seconds before a segment fades out
+    enemy: { points: 22, life: 0.8 },
+    spacing: 0.7,                          // distance driven before a new segment starts
+    brightness: 0.75,                      // glow strength at the newest end
+    bottom: -0.5, top: 0.25                // ribbon height around the tank's hover line
+  }
+};
 const TAU = Math.PI * 2;
 const ARENA = 210;
 const HOVER = 1.7;
@@ -417,8 +429,10 @@ function makeTank(color, scale = 1) {
 }
 
 class Trail {
-  constructor(color, n = 34) {
-    this.n = n; this.pts = []; this.color = new THREE.Color(color);
+  // every segment remembers when it was laid down and fades out over cfg.life seconds, even while you sit still
+  constructor(color, cfg) {
+    const n = cfg.points;
+    this.n = n; this.life = cfg.life; this.pts = []; this.color = new THREE.Color(color);
     const g = new THREE.BufferGeometry();
     this.pos = new Float32Array(n * 2 * 3); this.col = new Float32Array(n * 2 * 3);
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
@@ -428,20 +442,22 @@ class Trail {
     this.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
     this.mesh.frustumCulled = false; scene.add(this.mesh);
   }
-  reset(x, y, z) { this.pts = []; for (let i = 0; i < this.n; i++) this.pts.push([x, y, z]); this.write(); }
+  reset(x, y, z) { const t = G.time - this.life; this.pts = []; for (let i = 0; i < this.n; i++) this.pts.push([x, y, z, t]); this.write(); }
   push(x, y, z) {
-    const h = this.pts[0];
+    const h = this.pts[0], now = G.time, sp = CONFIG.trail.spacing;
     if (!h) { this.reset(x, y, z); return; }
-    if ((h[0] - x) ** 2 + (h[2] - z) ** 2 > 0.5) { this.pts.unshift([x, y, z]); this.pts.length = this.n; }
-    else { h[0] = x; h[1] = y; h[2] = z; }
+    if ((h[0] - x) ** 2 + (h[2] - z) ** 2 > sp * sp) { this.pts.unshift([x, y, z, now]); this.pts.length = this.n; }
+    else { h[0] = x; h[1] = y; h[2] = z; h[3] = now; }
     this.write();
   }
   write(k = 1) {
     if (!this.pts.length) return;
+    const C = CONFIG.trail, now = G.time;
     for (let i = 0; i < this.n; i++) {
-      const p = this.pts[i] || this.pts[this.pts.length - 1], a = (1 - i / this.n) ** 1.6 * 0.75 * k, o = i * 6;
-      this.pos[o] = p[0]; this.pos[o + 1] = p[1] - 0.5; this.pos[o + 2] = p[2];
-      this.pos[o + 3] = p[0]; this.pos[o + 4] = p[1] + 0.25; this.pos[o + 5] = p[2];
+      const p = this.pts[i] || this.pts[this.pts.length - 1], age = clamp((now - p[3]) / this.life, 0, 1);
+      const a = (1 - age) ** 1.5 * (1 - i / this.n) ** 0.5 * C.brightness * k, o = i * 6;
+      this.pos[o] = p[0]; this.pos[o + 1] = p[1] + C.bottom; this.pos[o + 2] = p[2];
+      this.pos[o + 3] = p[0]; this.pos[o + 4] = p[1] + C.top; this.pos[o + 5] = p[2];
       for (let j = 0; j < 2; j++) { this.col[o + j * 3] = this.color.r * a; this.col[o + j * 3 + 1] = this.color.g * a; this.col[o + j * 3 + 2] = this.color.b * a; }
     }
     this.geo.attributes.position.needsUpdate = true; this.geo.attributes.color.needsUpdate = true;
@@ -716,7 +732,7 @@ G.api = { makeCode: r => makeCode(r), parseCode: c => parseCode(c), kill: () => 
 
 const P = {
   x: 0, z: 0, h: 0, vx: 0, vz: 0, turnV: 0, shield: 100, ammo: 60, alive: true, respawnT: 0, inv: 0, fireCD: 0, side: 1,
-  speedT: 0, rapidT: 0, cloakT: 0, tank: makeTank(0x46f2ff), trail: new Trail(0x46f2ff)
+  speedT: 0, rapidT: 0, cloakT: 0, tank: makeTank(0x46f2ff), trail: new Trail(0x46f2ff, CONFIG.trail.player)
 };
 G.api.P = P;
 
@@ -856,7 +872,7 @@ function spawnEnemy(rand = G.rand, far = false) {
   }
   const lv = G.level, tank = makeTank(T.color, T.scale);
   const e = {
-    type, T, x: p[0], z: p[1], h: rand() * TAU, v: 0, hp: T.hp + Math.floor(lv / 6), cd: 1 + rand() * 2, tank, trail: new Trail(T.color, 26),
+    type, T, x: p[0], z: p[1], h: rand() * TAU, v: 0, hp: T.hp + Math.floor(lv / 6), cd: 1 + rand() * 2, tank, trail: new Trail(T.color, CONFIG.trail.enemy),
     wx: p[0], wz: p[1], alert: 0, strafe: rand() < 0.5 ? 1 : -1, strafeT: 2, hitT: 0, phase: rand() * TAU, stuck: 0,
     spd: T.speed * Math.min(1.9, 1 + (lv - 1) * 0.045) * DIFF[G.diff].spd, acc: Math.max(0.035, T.tol * 0.93 ** (lv - 1) * DIFF[G.diff].acc), cdMul: Math.max(0.35, 0.95 ** (lv - 1) * DIFF[G.diff].cd)
   };

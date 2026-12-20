@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.2.3
+- Your light trail is much shorter now, and each segment fades out in under half a second, so it disappears even while you sit still. Enemy trails fade a bit more slowly, so you can still read where they've been.
+- The trail settings live in a new CONFIG section at the top of the game code, the first step toward keeping all the tunable numbers in one place.
+
 ## 0.2.2
 - Brand new music! An original electronic track at 124 BPM with a thumping four-on-the-floor kick, a punchy bass that ducks under every kick, filtered synth chords that slowly open up, a sparkly arpeggio with a little echo, and a short build every 16 bars. It sits under the sound effects, and M still mutes everything.
 
