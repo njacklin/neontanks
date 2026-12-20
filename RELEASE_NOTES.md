@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.2.5
+- Goodbye ammo! Your cannon is now an energy weapon. It's semi-auto: press Space for each shot, and it takes a moment to recharge in between. Press a hair early and the shot still goes out the instant it's ready, so mashing feels good.
+- Rapid fire now means full-auto: for 10 seconds you can just hold Space and keep firing.
+- The ammo bar is now an energy bar. It fills back up after every shot and gives a little springy bounce when it's ready. During full-auto it overcharges past the 100% line into a striped gold boost zone and hums there until the boost runs out.
+- Fixed: you could still fire after the game said you were out of ammo. There's no ammo left to run out of, so that's gone for good.
+- Ammo loot boxes are gone. Their spots in the arena now hold shields, speed boosts and rapid fire instead.
+- The weapon timings live in the CONFIG section, under `weapon`.
+
 ## 0.2.4
 - Energy cores now glow in your tank's own cyan instead of gold, so they no longer look like the yellow rapid fire power-up.
 - Your spare tanks get their own spot in the HUD: a "Tanks" row with a little wedge icon for each one, set apart from the cores counter so it's clear which is which.
