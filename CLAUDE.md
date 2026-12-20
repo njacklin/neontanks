@@ -29,9 +29,8 @@ The repo is public as a portfolio project.
 | Gold (loot box frames, highlights) | `#ffd447` |
 | Fence and rainbow set | `#39ff88` green, `#ffe14a` yellow, `#3ab8ff` blue, `#ff4fd8` pink |
 | Shield | `#5dff9a` |
-| Ammo | `#b08cff` |
 | Speed boost | `#3ab8ff` |
-| Rapid fire | `#ffe14a` |
+| Rapid fire / full-auto | `#ffe14a` |
 | Cloak | `#ff6bd8` |
 | Hunter (enemy) | `#ff3fd8` pink |
 | Lancer (enemy) | `#ff8a2a` orange |
@@ -43,7 +42,8 @@ Pickups and enemies should stay readable by color alone, so give anything new it
 ## How it plays
 
 - Collect every energy core, then drive into the gate that opens in the middle to clear the level.
-- Power-up loot boxes: shield, ammo, speed boost, rapid fire and cloak.
+- The cannon is an energy weapon: semi-auto (one press per shot, short recharge in between), with no ammo to run out of. The HUD energy bar shows the charge.
+- Power-up loot boxes: shield, speed boost, rapid fire (full-auto: hold Space, and the energy bar goes into its striped boost zone past 100%) and cloak.
 - Each level is harder than the last: faster, more accurate hunters that fire more often, plus about one more hunter per level.
 - Warp tubes jump to the next multiple of 5 (1 to 4 go to 5, 5 to 9 go to 10). A tube closes with gold bars, and goes grey on the radar, once you lose a tank on that level.
 - Enemies: hunters keep their distance and shoot, lancers ram you, wardens are slow, tough and fire spreads.

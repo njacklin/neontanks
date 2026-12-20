@@ -34,7 +34,7 @@ On touch screens there is an on-screen stick and a Fire button.
 ## How it plays
 
 - Collect every energy core in the arena, then drive into the gate that opens in the middle.
-- Power-up loot boxes: shield, ammo, speed boost, rapid fire and cloak.
+- Your cannon runs on energy: tap Space for each shot and let it recharge in between. Power-up loot boxes: shield, speed boost, rapid fire (full-auto, so you can just hold Space) and cloak.
 - Levels get steadily harder: faster, sharper and more numerous hunters every level.
 - Warp tubes lie on the floor near a corner. Drive into the swirling mouth from the side to jump to the next multiple of 5 (levels 1 to 4 go to 5, 5 to 9 go to 10). A tube closes for the rest of the level once you lose a tank.
 - Enemies: hunters (pink) keep their distance and shoot, lancers (orange) ram you, and wardens (red) are slow, tough and fire spreads.

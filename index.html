@@ -26,7 +26,16 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .bar{height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:3px 0 9px}
 .bar i{display:block;height:100%;width:100%;border-radius:6px;transition:width .15s}
 #shBar{background:linear-gradient(90deg,#2fd27a,var(--grn));box-shadow:0 0 12px var(--grn)}
-#amBar{background:linear-gradient(90deg,#6a5cff,var(--vio));box-shadow:0 0 12px var(--vio)}
+/* weapon energy bar: the line marks 100%, the striped zone past it lights up while full-auto is on */
+#enBox{position:relative;height:12px;margin:3px 0 9px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.08) 0 80%,rgba(255,225,74,.07) 80%);overflow:hidden}
+#enBox::before{content:"";position:absolute;left:80%;right:0;top:0;bottom:0;background:repeating-linear-gradient(-45deg,rgba(255,225,74,.12) 0 4px,transparent 4px 8px)}
+#enBox::after{content:"";position:absolute;left:80%;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:rgba(230,251,255,.55)}
+#enBar{position:absolute;left:0;top:0;bottom:0;width:80%;border-radius:6px;background:linear-gradient(90deg,#1a8cff,var(--cy));box-shadow:0 0 12px var(--cy)}
+#enBar.full{background:repeating-linear-gradient(-45deg,#ffe14a 0 6px,#ffb02a 6px 12px);background-size:17px 100%;box-shadow:0 0 16px #ffe14a,0 0 4px #fff;animation:enRun .35s linear infinite}
+@keyframes enRun{to{background-position:17px 0}}
+#hWeap{transition:color .15s}
+#hWeap.auto{color:#ffe14a;text-shadow:0 0 8px #ffe14a}
+@media(prefers-reduced-motion:reduce){#enBar.full{animation:none}}
 .lbl{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:var(--dim)}
 .lbl b{color:var(--ink)}
 #fx{display:flex;gap:6px;flex-wrap:wrap;min-height:22px}
@@ -116,8 +125,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   <div id="bl" class="panel">
     <div class="lbl"><span>Shield</span><b id="hShield">100</b></div>
     <div class="bar"><i id="shBar"></i></div>
-    <div class="lbl"><span>Ammo</span><b id="hAmmo">60</b></div>
-    <div class="bar"><i id="amBar"></i></div>
+    <div class="lbl"><span>Energy</span><b id="hWeap">Semi-auto</b></div>
+    <div id="enBox"><i id="enBar"></i></div>
     <div id="fx"></div>
   </div>
   <div id="br" class="panel">
@@ -160,9 +169,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     <div class="legend">
       <span style="color:var(--cy)"><i></i>Energy core: grab them all to open the gate</span>
       <span style="color:var(--grn)"><i></i>Shield</span>
-      <span style="color:#b08cff"><i></i>Ammo</span>
       <span style="color:#3ab8ff"><i></i>Speed</span>
-      <span style="color:#ffe14a"><i></i>Rapid fire</span>
+      <span style="color:#ffe14a"><i></i>Rapid fire: hold Space for full-auto</span>
       <span style="color:#ff6bd8"><i></i>Cloak</span>
       <span style="color:#ff4fd8"><i></i>Warp tube: drive into its mouth to jump ahead</span>
     </div>
@@ -216,6 +224,12 @@ const CONFIG = {
     spacing: 0.7,                          // distance driven before a new segment starts
     brightness: 0.75,                      // glow strength at the newest end
     bottom: -0.5, top: 0.25                // ribbon height around the tank's hover line
+  },
+  weapon: {
+    recharge: 0.45,      // seconds for the energy cannon to recharge after a semi-auto shot
+    buffer: 0.12,        // a press this close to fully charged still fires the moment it's ready
+    autoInterval: 0.09,  // seconds between shots while rapid fire (full-auto) is on
+    rapidTime: 10        // seconds of full-auto from a rapid fire loot box
   }
 };
 const TAU = Math.PI * 2;
@@ -733,7 +747,7 @@ window.__shardline = G;
 G.api = { makeCode: r => makeCode(r), parseCode: c => parseCode(c), kill: () => killPlayer() };
 
 const P = {
-  x: 0, z: 0, h: 0, vx: 0, vz: 0, turnV: 0, shield: 100, ammo: 60, alive: true, respawnT: 0, inv: 0, fireCD: 0, side: 1,
+  x: 0, z: 0, h: 0, vx: 0, vz: 0, turnV: 0, shield: 100, energy: 1, fireHeld: true, fireBuf: 0, shotT: -9, alive: true, respawnT: 0, inv: 0, fireCD: 0, side: 1,
   speedT: 0, rapidT: 0, cloakT: 0, tank: makeTank(0x46f2ff), trail: new Trail(0x46f2ff, CONFIG.trail.player)
 };
 G.api.P = P;
@@ -829,10 +843,10 @@ function buildLevel(n) {
   const taken = [[spawn[0], spawn[1], 30]];
   for (let i = 0; i < G.coresTotal; i++) { const p = freeSpot(rand, 4, taken); taken.push([p[0], p[1], 30]); G.cores.push(makeCore(p[0], p[1])); }
   // drive-over power-ups, fewer on harder settings
-  const pool = ['shield', 'ammo', 'shield', 'ammo', 'speed', 'rapid', 'cloak', 'rapid', 'shield', 'ammo', 'speed'];
+  const pool = ['shield', 'rapid', 'shield', 'speed', 'rapid', 'cloak', 'shield', 'speed', 'rapid', 'shield', 'speed'];
   const nItems = Math.round((5 + Math.min(n, 6) * 0.7) * D.items);
   for (let i = 0; i < nItems; i++) {
-    let k = pool[i % pool.length]; if (k === 'cloak' && n < 2) k = 'ammo';
+    let k = pool[i % pool.length]; if (k === 'cloak' && n < 2) k = 'shield';
     const p = freeSpot(rand, 3, taken); taken.push([p[0], p[1], 14]); G.items.push(makeItem(k, p[0], p[1]));
   }
   // a warp tube in a far corner on most levels, mouth facing the middle
@@ -899,9 +913,8 @@ function makeCore(x, z) {
 
 const ITEMS = {
   shield: { color: 0x5dff9a, label: 'Shield +40' },
-  ammo: { color: 0xb08cff, label: 'Ammo +30' },
   speed: { color: 0x3ab8ff, label: 'Speed boost' },
-  rapid: { color: 0xffe14a, label: 'Rapid fire' },
+  rapid: { color: 0xffe14a, label: 'Full-auto' },
   cloak: { color: 0xff6bd8, label: 'Cloak' }
 };
 // Art deco loot boxes: a sunburst panel with a stepped gold frame and an insignia for each kind.
@@ -929,7 +942,6 @@ function decoTexture(kind) {
   g.fillStyle = metal; g.strokeStyle = C; g.lineWidth = 6;
   g.beginPath();
   if (kind === 'shield') { g.moveTo(0, -62); g.lineTo(52, -44); g.lineTo(46, 12); g.quadraticCurveTo(30, 48, 0, 66); g.quadraticCurveTo(-30, 48, -46, 12); g.lineTo(-52, -44); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0, -46); g.lineTo(0, 50); g.moveTo(-34, -8); g.lineTo(34, -8); g.stroke(); }
-  else if (kind === 'ammo') { for (const x of [-34, 0, 34]) { g.moveTo(x - 12, 52); g.lineTo(x - 12, -18); g.quadraticCurveTo(x, -64, x + 12, -18); g.lineTo(x + 12, 52); g.closePath(); } g.fill(); g.stroke(); g.beginPath(); for (const x of [-34, 0, 34]) { g.moveTo(x - 12, 30); g.lineTo(x + 12, 30); } g.stroke(); }
   else if (kind === 'speed') { for (const o of [-26, 14]) { g.moveTo(-40 + o, -50); g.lineTo(10 + o, 0); g.lineTo(-40 + o, 50); g.lineTo(-20 + o, 50); g.lineTo(30 + o, 0); g.lineTo(-20 + o, -50); g.closePath(); } g.fill(); g.stroke(); }
   else if (kind === 'rapid') { g.moveTo(12, -66); g.lineTo(-34, 6); g.lineTo(-4, 6); g.lineTo(-16, 66); g.lineTo(36, -10); g.lineTo(6, -10); g.closePath(); g.fill(); g.stroke(); }
   else { g.moveTo(-58, 0); g.quadraticCurveTo(0, -52, 58, 0); g.quadraticCurveTo(0, 52, -58, 0); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.fillStyle = C; g.arc(0, 0, 18, 0, TAU); g.fill(); g.beginPath(); g.moveTo(-50, 40); g.lineTo(50, -40); g.stroke(); }
@@ -962,7 +974,6 @@ function makeItem(kind, x, z) {
 
 // ---------- pickup flourishes (visual only, never touch the game rules) ----------
 const VFX = [];
-const BULLET_GEO = new THREE.CapsuleGeometry(0.16, 0.6, 3, 6);
 const holoMat = (color, k) => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   uniforms: { uColor: { value: new THREE.Color(color) }, uTime: { value: 0 }, uFade: { value: 1 }, uK: { value: k } },
@@ -978,12 +989,7 @@ function lootOpen(it) {
   // the box keeps its spot and plays its opening: lids lift and spin away, body sinks and fades
   VFX.push({ type: 'open', it, t: 0, life: 1.1 });
   const C = ITEMS[it.kind].color;
-  if (it.kind === 'ammo') for (let i = 0; i < 12; i++) {
-    const m = new THREE.Mesh(BULLET_GEO, new THREE.MeshBasicMaterial({ color: hdr(C, 2.2), transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }));
-    m.visible = false; scene.add(m);
-    VFX.push({ type: 'bullet', m, t: -i * 0.06, life: 0.55, from: new THREE.Vector3(it.x + (Math.random() - 0.5) * 1.5, 3 + Math.random(), it.z + (Math.random() - 0.5) * 1.5), arc: 3 + Math.random() * 3, side: (Math.random() - 0.5) * 4 });
-  }
-  else if (it.kind === 'shield') holoBubble(C, 1.8, 1);
+  if (it.kind === 'shield') holoBubble(C, 1.8, 1);
   else if (it.kind === 'cloak') holoBubble(C, 1.4, 0.3);
   else if (it.kind === 'speed') for (let i = 0; i < 5; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.08, 6, 32), new THREE.MeshBasicMaterial({ color: hdr(C, 3), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(r); VFX.push({ type: 'streak', m: r, t: -i * 0.1, life: 0.6 }); }
   else if (it.kind === 'rapid') for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(3.2 - i * 0.5, 0.07, 6, 40), new THREE.MeshBasicMaterial({ color: hdr(C, 3), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(r); VFX.push({ type: 'spin', m: r, t: -i * 0.08, life: 0.9, k: i }); }
@@ -1001,13 +1007,6 @@ function updateVFX(dt) {
       for (const m of it.mats) m.opacity = 1 - k;
       it.glow.material.opacity = 0.45 + Math.sin(k * Math.PI) * 0.8; it.glow.scale.setScalar(7 + e * 10);
       if (k >= 1) scene.remove(it.g);
-    } else if (v.type === 'bullet') {
-      if (v.t < 0) continue;
-      v.m.visible = true;
-      const e = k * k, to = tank;
-      v.m.position.set(lerp(v.from.x, to.x, e) + Math.sin(k * Math.PI) * v.side, lerp(v.from.y, to.y, e) + Math.sin(k * Math.PI) * v.arc, lerp(v.from.z, to.z, e));
-      v.m.lookAt(to); v.m.rotateX(Math.PI / 2); v.m.material.opacity = 0.75 * (1 - k * 0.5);
-      if (k >= 1) { burst(to.x, to.y, to.z, ITEMS.ammo.color, 5, 6, 0.3); scene.remove(v.m); v.m.material.dispose(); }
     } else if (v.type === 'bubble') {
       const pop = Math.min(1, v.t * 6);
       v.m.position.copy(tank); v.m.scale.setScalar((0.6 + pop * 0.45) * (1 + Math.sin(v.t * 14) * 0.02)); v.m.rotation.y += dt * 1.5;
@@ -1136,8 +1135,9 @@ function pushOut(o, r) {
 
 // ---------- player ----------
 function resetPlayer() {
-  P.x = 0; P.z = ARENA - 30; P.h = 0; P.vx = P.vz = 0; P.turnV = 0; P.shield = 100; P.ammo = Math.max(P.ammo, 60);
+  P.x = 0; P.z = ARENA - 30; P.h = 0; P.vx = P.vz = 0; P.turnV = 0; P.shield = 100;
   P.alive = true; P.inv = 2.5; P.speedT = P.rapidT = P.cloakT = 0; P.fireCD = 0; P.side = 1; P.respawnT = 0;
+  P.energy = 1; P.fireBuf = 0; P.fireHeld = true; // let go of Space before the first shot
   P.tank.g.visible = true; P.trail.reset(P.x, HOVER, P.z);
 }
 function damagePlayer(d, x, z) {
@@ -1182,19 +1182,27 @@ function updatePlayer(dt) {
   const o = { x: P.x, z: P.z };
   if (pushOut(o, 2.2)) { P.vx *= 0.5; P.vz *= 0.5; }
   P.x = o.x; P.z = o.z;
-  // fire
-  P.fireCD -= dt;
-  if (IN.fire && P.fireCD <= 0) {
-    if (P.ammo >= 1) {
-      P.ammo -= 1; P.side = -P.side; P.fireCD = P.rapidT > 0 ? 0.09 : 0.22;
-      const ox = Math.cos(P.h) * 0.9 * P.side, oz = -Math.sin(P.h) * 0.9 * P.side;
-      fireShot(P.x + fx * 2.6 + ox, P.z + fz * 2.6 + oz, P.h, 'p', shotMatP, 135, 1);
-      flash(P.x + fx * 3, HOVER, P.z + fz * 3, 0x9ffaff, 140, 22, 0.12);
-      SFX.shoot();
-    } else { P.fireCD = 0.35; SFX.denied(); showMsg('Out of ammo', 'Find a violet ammo cell', 1.2); }
+  // fire: an energy cannon. Semi-auto takes a fresh press per shot and recharges in between;
+  // rapid fire turns on full-auto, so holding Space keeps it going.
+  const W = CONFIG.weapon, pressed = IN.fire && !P.fireHeld;
+  P.fireHeld = IN.fire;
+  let shoot = false;
+  if (P.rapidT > 0) {
+    P.energy = 1; P.fireBuf = 0; P.fireCD -= dt;
+    if (IN.fire && P.fireCD <= 0) { shoot = true; P.fireCD = W.autoInterval; }
+  } else {
+    P.energy = Math.min(1, P.energy + dt / W.recharge);
+    if (pressed) P.fireBuf = W.buffer;
+    if (P.fireBuf > 0 && P.energy >= 1) { shoot = true; P.energy = 0; P.fireBuf = 0; }
+    P.fireBuf = Math.max(0, P.fireBuf - dt);
   }
-  // slow trickle so you can never be fully stranded
-  if (P.ammo < 12) P.ammo = Math.min(12, P.ammo + dt * 0.5);
+  if (shoot) {
+    P.side = -P.side; P.shotT = G.time;
+    const ox = Math.cos(P.h) * 0.9 * P.side, oz = -Math.sin(P.h) * 0.9 * P.side;
+    fireShot(P.x + fx * 2.6 + ox, P.z + fz * 2.6 + oz, P.h, 'p', shotMatP, 135, 1);
+    flash(P.x + fx * 3, HOVER, P.z + fz * 3, 0x9ffaff, 140, 22, 0.12);
+    SFX.shoot();
+  }
   P.inv = Math.max(0, P.inv - dt);
   P.speedT = Math.max(0, P.speedT - dt); P.rapidT = Math.max(0, P.rapidT - dt); P.cloakT = Math.max(0, P.cloakT - dt);
 }
@@ -1274,7 +1282,7 @@ function killEnemy(e) {
   const kp = e.T.pts * (1 + Math.floor(G.level / 3)); G.score += kp; G.pts.kills += kp;
   scene.remove(e.tank.g); e.trail.dispose(); G.enemies.splice(G.enemies.indexOf(e), 1);
   const r = G.rand();
-  if (r < 0.4 * DIFF[G.diff].items) G.items.push(makeItem(r < 0.18 ? 'shield' : r < 0.34 ? 'ammo' : 'rapid', e.x, e.z));
+  if (r < 0.3 * DIFF[G.diff].items) G.items.push(makeItem(r < 0.2 ? 'shield' : 'rapid', e.x, e.z));
   updateHud();
 }
 
@@ -1327,9 +1335,8 @@ function updateItems(dt) {
       const C = ITEMS[it.kind];
       lootOpen(it); burst(it.x, 2.4, it.z, C.color, 30, 10, 0.7); burst(it.x, 2.4, it.z, 0xffd447, 16, 8, 0.6); shock(it.x, it.z, C.color, 8, 0.5); flash(it.x, 3, it.z, C.color, 260, 30, 0.4);
       if (it.kind === 'shield') P.shield = Math.min(100, P.shield + 40);
-      else if (it.kind === 'ammo') P.ammo = Math.min(99, P.ammo + 30);
       else if (it.kind === 'speed') P.speedT = 10;
-      else if (it.kind === 'rapid') P.rapidT = 10;
+      else if (it.kind === 'rapid') P.rapidT = CONFIG.weapon.rapidTime;
       else if (it.kind === 'cloak') P.cloakT = 10;
       SFX.pickup(); showMsg(C.label, '', 1.2); G.score += 25; G.pts.items += 25; G.itemsGot++;
     }
@@ -1373,7 +1380,7 @@ function newGame(n, opts = {}) {
   SFX.init();
   G.seed = cleanSeed(opts.seed || G.seed) || randomSeed();
   G.diff = clamp(opts.diff == null ? G.diff : opts.diff, 0, 3);
-  G.score = opts.score || 0; G.lives = opts.lives || 3; P.ammo = 60; G.kills = 0; G.coresAll = 0; G.runTime = 0; G.endPt = null; G.cleared = 0; G.warps = 0; G.itemsGot = 0; G.startLevel = n;
+  G.score = opts.score || 0; G.lives = opts.lives || 3; G.kills = 0; G.coresAll = 0; G.runTime = 0; G.endPt = null; G.cleared = 0; G.warps = 0; G.itemsGot = 0; G.startLevel = n;
   G.pts = { cores: 0, kills: 0, levels: 0, warps: 0, items: 0, survival: 0 };
   G.replay = opts.replay || null; G.tick = 0; G.acc = 0;
   G.run = { seed: G.seed, diff: G.diff, level: n, score: G.score, lives: G.lives, data: [] };
@@ -1502,16 +1509,16 @@ $('btnCopy').addEventListener('click', () => {
 // ---------- HUD ----------
 // A little diamond-wedge tank for each spare tank in the HUD (static markup, no outside text).
 const TANK_ICON = '<svg viewBox="0 0 20 14"><path d="M1 7 L10 1 L19 7 L10 13 Z M10 1 L10 13" fill="rgba(70,242,255,.25)" stroke="#46f2ff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-const hudEls = { lv: $('hLevel'), sc: $('hScore'), be: $('hBest'), sh: $('hShield'), am: $('hAmmo'), shB: $('shBar'), amB: $('amBar'), co: $('hCores'), li: $('lives'), fx: $('fx') };
+const hudEls = { lv: $('hLevel'), sc: $('hScore'), be: $('hBest'), sh: $('hShield'), wp: $('hWeap'), shB: $('shBar'), enB: $('enBar'), co: $('hCores'), li: $('lives'), fx: $('fx') };
 let hudCache = '';
 function updateHud(force) {
-  const sh = Math.max(0, Math.round(P.shield)), am = Math.floor(P.ammo);
+  const sh = Math.max(0, Math.round(P.shield));
   const fx = [P.speedT > 0 ? 'speed' : '', P.rapidT > 0 ? 'rapid' : '', P.cloakT > 0 ? 'cloak' : ''].join(',');
-  const key = [G.level, G.score, sh, am, G.coresGot, G.coresTotal, G.lives, fx, Math.ceil(P.speedT), Math.ceil(P.rapidT), Math.ceil(P.cloakT)].join('|');
+  const key = [G.level, G.score, sh, G.coresGot, G.coresTotal, G.lives, fx, Math.ceil(P.speedT), Math.ceil(P.rapidT), Math.ceil(P.cloakT)].join('|');
   if (!force && key === hudCache) return; hudCache = key;
   hudEls.lv.textContent = G.level; hudEls.sc.textContent = G.score.toLocaleString(); hudEls.be.textContent = Math.max(G.best, G.score).toLocaleString();
-  hudEls.sh.textContent = sh; hudEls.am.textContent = am;
-  hudEls.shB.style.width = sh + '%'; hudEls.amB.style.width = Math.min(100, am / 99 * 100) + '%';
+  hudEls.sh.textContent = sh;
+  hudEls.shB.style.width = sh + '%';
   hudEls.shB.style.opacity = sh < 30 ? (0.5 + 0.5 * Math.sin(G.time * 10)) : 1;
   hudEls.co.textContent = G.gate ? 'Gate open' : G.coresGot + ' / ' + G.coresTotal;
   hudEls.li.innerHTML = TANK_ICON.repeat(Math.max(0, G.lives));
@@ -1520,6 +1527,29 @@ function updateHud(force) {
     const s = document.createElement('span'); s.style.color = '#' + new THREE.Color(ITEMS[k].color).getHexString();
     s.textContent = ITEMS[k].label + ' ' + Math.ceil(t) + 's'; hudEls.fx.append(s);
   }
+}
+// The energy bar animates every frame, so it lives outside the cached HUD update. It only reads the
+// simulation, never writes to it. 80% of the bar's width is a full charge; past that line is boost.
+const EN = { full: false, readyT: -9, auto: null };
+function updateEnergyBar() {
+  const t = G.time, auto = P.rapidT > 0;
+  if (auto !== EN.auto) { EN.auto = auto; hudEls.enB.classList.toggle('full', auto); hudEls.wp.classList.toggle('auto', auto); hudEls.wp.textContent = auto ? 'Full-auto' : 'Semi-auto'; }
+  let w;
+  if (auto) {
+    // overcharged: hums well past 100%, kicks back a little on each shot, sags as the boost runs out
+    const kick = Math.max(0, 1 - (t - P.shotT) / 0.08), left = Math.min(1, P.rapidT / 2);
+    w = 80 + 20 * (0.55 + 0.45 * left) + Math.sin(t * 22) * 1.5 - kick * 4;
+  } else {
+    const e = P.energy, full = e >= 1;
+    if (full && !EN.full) EN.readyT = t;
+    EN.full = full;
+    // eased fill while charging, then a springy bounce when it tops out
+    const since = t - EN.readyT, bounce = full && since < 0.5 ? Math.sin(since * 26) * Math.exp(-since * 9) * 7 : 0;
+    w = 80 * (1 - (1 - e) ** 2) + bounce;
+    hudEls.enB.style.opacity = full ? 1 : 0.55 + 0.35 * e;
+  }
+  if (auto) hudEls.enB.style.opacity = 1;
+  hudEls.enB.style.width = clamp(w, 0, 100) + '%';
 }
 const radar = $('radar'), rctx = radar.getContext('2d');
 function drawRadar() {
@@ -1661,7 +1691,7 @@ function frame(now) {
   updateCamera(dt);
   if (G.mode === 'play') SFX.engine(Math.hypot(P.vx, P.vz), P.alive); else if (running) SFX.engine(0, false);
   SFX.tick(G.mode === 'play' || G.mode === 'trans');
-  if (G.mode === 'play' || G.mode === 'trans' || G.mode === 'paused') { updateHud(); drawRadar(); }
+  if (G.mode === 'play' || G.mode === 'trans' || G.mode === 'paused') { updateHud(); updateEnergyBar(); drawRadar(); }
   composer.render();
 }
 
