@@ -216,8 +216,86 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const $ = id => document.getElementById(id);
 
 // ---------- tunable settings ----------
-// One place for numbers worth tweaking. More settings will move here over time.
+// One place for the numbers worth tweaking: speeds, timings, level ramps and points.
+// Times are in seconds, distances in world units (the arena floor runs from -210 to 210).
+// The game rules read these every tick, so changing one changes how old replays play out.
 const CONFIG = {
+  arena: {
+    size: 210,                             // half-width of the square arena
+    hover: 1.7                             // how high tanks float above the grid
+  },
+  // difficulty settings: multipliers on the hunters and the arena
+  // en: hunter count, dmg: hunter damage, spd: hunter speed, acc: aim wobble (lower is sharper),
+  // items: power-ups and drops, cd: time between hunter shots, survival: end-of-run survival points
+  difficulty: [
+    { name: 'Easy', en: 0.6, dmg: 0.6, spd: 0.85, acc: 1.5, items: 1.4, cd: 1.3, survival: 1 },
+    { name: 'Normal', en: 1, dmg: 1, spd: 1, acc: 1, items: 1, cd: 1, survival: 1 },
+    { name: 'Hard', en: 1.35, dmg: 1.3, spd: 1.1, acc: 0.75, items: 0.8, cd: 0.85, survival: 2 },
+    { name: 'Brutal', en: 1.8, dmg: 1.6, spd: 1.2, acc: 0.55, items: 0.6, cd: 0.7, survival: 3 }
+  ],
+  player: {
+    lives: 3,                              // tanks at the start of a run
+    shield: 100,                           // full shield, and the cap for shield pickups
+    topSpeed: 34, accel: 52,
+    reverseThrust: 0.6,                    // backing up pushes this hard, as a share of forward thrust
+    reverseSpeed: 0.6,                     // and tops out at this share of top speed
+    turnRate: 2.3,                         // radians per second at full lock
+    turnResponse: 10,                      // how quickly steering reaches full lock
+    thrustDrag: 0.6, coastDrag: 1.8,       // slowdown while driving, and while coasting
+    grip: 6,                               // how fast sideways sliding dies off
+    radius: 2.2,                           // collision size
+    wallSlow: 0.5,                         // speed kept after bumping a wall
+    respawnDelay: 3,
+    respawnSafeTime: 2.5,                  // can't be hurt for this long after a respawn
+    levelStartSafeTime: 2,                 // or at the start of a level
+    knockback: 8,                          // shove from a hit
+    hitRadius: 2.5                         // how close an enemy shot has to pass to hit you
+  },
+  powerups: {
+    shield: 40,                            // shield points a shield box adds
+    duration: 10,                          // speed boost and cloak last this long (rapid fire's time is under weapon)
+    speedBoost: 1.65                       // speed boost multiplies top speed and thrust
+  },
+  shots: {
+    life: 1.7                              // seconds before a shot fizzles out
+  },
+  enemies: {
+    // color, size (scale), hp, top speed, turn rate, sight range, preferred distance from you (pref),
+    // firing range, seconds between shots (cd), aim wobble (tol), shot damage, points, ram damage
+    types: {
+      hunter: { color: 0xff3fd8, scale: 1, hp: 3, speed: 22, turn: 1.9, sight: 120, pref: 45, range: 85, cd: 1.5, tol: 0.12, dmg: 9, pts: 250 },
+      lancer: { color: 0xff8a2a, scale: 0.85, hp: 2, speed: 34, turn: 2.6, sight: 140, pref: 0, range: 50, cd: 1.1, tol: 0.2, dmg: 7, pts: 300, ram: 14 },
+      warden: { color: 0xff3355, scale: 1.55, hp: 8, speed: 15, turn: 1.2, sight: 150, pref: 60, range: 105, cd: 2.2, tol: 0.18, dmg: 11, pts: 800, spread: true }
+    },
+    // how they sharpen up each level
+    speedPerLevel: 0.045, maxSpeedBoost: 1.9, // +4.5% speed per level, up to 1.9x
+    aimPerLevel: 0.93, sharpestAim: 0.035,  // aim wobble shrinks 7% per level, down to this
+    fireRatePerLevel: 0.95, fastestFire: 0.35, // time between shots shrinks 5% per level, down to 35%
+    damagePerLevel: 0.04,                  // +4% shot damage per level
+    extraHpEvery: 6,                       // one more hit point every 6 levels
+    shotSpeed: 105, spreadShotSpeed: 95, spreadAngle: 0.12, // wardens fire a 3-shot spread
+    bumpDamage: 5,                         // damage from touching a non-ramming tank
+    bumpCooldown: 0.8,
+    hitRadius: 2.6,                        // how close your shot has to pass to hit (times tank size)
+    dropChance: 0.3,                       // chance a destroyed tank drops a power-up
+    reinforceSlowest: 14, reinforceFastest: 6, reinforcePerLevel: 0.6 // seconds before a lost hunter is replaced
+  },
+  levels: {
+    coresBase: 4, coresMax: 12,            // cores = base + level, up to the max
+    huntersBase: 2, huntersPerLevel: 0.8, huntersMax: 16,
+    powerupsBase: 5, powerupsPerLevel: 0.7, powerupsLevelCap: 6,
+    warpChance: 0.75,                      // chance a level has a warp tube
+    warpEvery: 5                           // warps go to the next multiple of this
+  },
+  scoring: {
+    core: 150,                             // per core, times the level
+    powerup: 25,
+    warpPerLevel: 300,                     // per level skipped
+    levelClear: 500,                       // times the level, plus the time bonus
+    parTime: 180, timeBonusPerSecond: 10,  // points for each second under par
+    killLevelStep: 3,                      // kill points go up by one multiple every 3 levels
+    survivalPerSecond: 5                   // times the difficulty's survival multiplier
+  },
   trail: {
     player: { points: 18, life: 0.45 },   // how many trail segments, and seconds before a segment fades out
     enemy: { points: 22, life: 0.8 },
@@ -229,12 +307,14 @@ const CONFIG = {
     recharge: 0.45,      // seconds for the energy cannon to recharge after a semi-auto shot
     buffer: 0.12,        // a press this close to fully charged still fires the moment it's ready
     autoInterval: 0.09,  // seconds between shots while rapid fire (full-auto) is on
-    rapidTime: 10        // seconds of full-auto from a rapid fire loot box
+    rapidTime: 10,       // seconds of full-auto from a rapid fire loot box
+    shotSpeed: 135,      // how fast your shots fly
+    shotDamage: 1
   }
 };
 const TAU = Math.PI * 2;
-const ARENA = 210;
-const HOVER = 1.7;
+const ARENA = CONFIG.arena.size;
+const HOVER = CONFIG.arena.hover;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
@@ -246,12 +326,7 @@ function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
 const cleanSeed = s => (s || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12);
 const randomSeed = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
 // difficulty feeds the arena generator and the hunters' skill
-const DIFF = [
-  { name: 'Easy', en: 0.6, dmg: 0.6, spd: 0.85, acc: 1.5, items: 1.4, cd: 1.3 },
-  { name: 'Normal', en: 1, dmg: 1, spd: 1, acc: 1, items: 1, cd: 1 },
-  { name: 'Hard', en: 1.35, dmg: 1.3, spd: 1.1, acc: 0.75, items: 0.8, cd: 0.85 },
-  { name: 'Brutal', en: 1.8, dmg: 1.6, spd: 1.2, acc: 0.55, items: 0.6, cd: 0.7 }
-];
+const DIFF = CONFIG.difficulty;
 const SIM_DT = 1 / 60;
 // input bits recorded once per simulation tick
 const B_UP = 1, B_DOWN = 2, B_LEFT = 4, B_RIGHT = 8, B_FIRE = 16;
@@ -742,7 +817,7 @@ if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) $('touc
 
 // ---------- game state ----------
 const G = {
-  mode: 'title', level: 1, score: 0, lives: 3, best: load('neontanks.best', 0), maxLevel: load('neontanks.maxLevel', 1), cockpit: load('neontanks.cockpit', false),
+  mode: 'title', level: 1, score: 0, lives: CONFIG.player.lives, best: load('neontanks.best', 0), maxLevel: load('neontanks.maxLevel', 1), cockpit: load('neontanks.cockpit', false),
   obstacles: [], obMeshes: [], enemies: [], shots: [], items: [], cores: [], coresTotal: 0, coresGot: 0, gate: null,
   time: 0, levelTime: 0, shake: 0, msgT: 0, hintT: 0, transT: 0, reinforceT: 0, overT: 0,
   seed: cleanSeed(load('neontanks.seed', '')) || randomSeed(), diff: clamp(load('neontanks.diff', 1) | 0, 0, 3), rand: Math.random,
@@ -752,7 +827,7 @@ window.__shardline = G;
 G.api = { makeCode: r => makeCode(r), parseCode: c => parseCode(c), kill: () => killPlayer() };
 
 const P = {
-  x: 0, z: 0, h: 0, vx: 0, vz: 0, turnV: 0, shield: 100, energy: 1, fireHeld: true, fireBuf: 0, shotT: -9, alive: true, respawnT: 0, inv: 0, fireCD: 0, side: 1,
+  x: 0, z: 0, h: 0, vx: 0, vz: 0, turnV: 0, shield: CONFIG.player.shield, energy: 1, fireHeld: true, fireBuf: 0, shotT: -9, alive: true, respawnT: 0, inv: 0, fireCD: 0, side: 1,
   speedT: 0, rapidT: 0, cloakT: 0, tank: makeTank(0x46f2ff), trail: new Trail(0x46f2ff, CONFIG.trail.player)
 };
 G.api.P = P;
@@ -843,20 +918,21 @@ function buildLevel(n) {
     const cap = glowSprite(mat.color, 3, 0.6); cap.position.set(x, h + 0.2, z);
     scene.add(m, e, cap); G.obMeshes.push(m, e, cap);
   });
+  const L = CONFIG.levels;
   // cores
-  G.coresTotal = Math.min(4 + n, 12);
+  G.coresTotal = Math.min(L.coresBase + n, L.coresMax);
   const taken = [[spawn[0], spawn[1], 30]];
   for (let i = 0; i < G.coresTotal; i++) { const p = freeSpot(rand, 4, taken); taken.push([p[0], p[1], 30]); G.cores.push(makeCore(p[0], p[1])); }
   // drive-over power-ups, fewer on harder settings
   const pool = ['shield', 'rapid', 'shield', 'speed', 'rapid', 'cloak', 'shield', 'speed', 'rapid', 'shield', 'speed'];
-  const nItems = Math.round((5 + Math.min(n, 6) * 0.7) * D.items);
+  const nItems = Math.round((L.powerupsBase + Math.min(n, L.powerupsLevelCap) * L.powerupsPerLevel) * D.items);
   for (let i = 0; i < nItems; i++) {
     let k = pool[i % pool.length]; if (k === 'cloak' && n < 2) k = 'shield';
     const p = freeSpot(rand, 3, taken); taken.push([p[0], p[1], 14]); G.items.push(makeItem(k, p[0], p[1]));
   }
   // a warp tube in a far corner on most levels, mouth facing the middle
   G.warpTube = null;
-  if (rand() < 0.75) {
+  if (rand() < L.warpChance) {
     const sx = rand() < 0.5 ? -1 : 1, sz = rand() < 0.75 ? -1 : 1, alongX = rand() < 0.5;
     const mx = alongX ? sx * (ARENA - 36) : sx * (ARENA - 14), mz = alongX ? sz * (ARENA - 14) : sz * (ARENA - 36);
     const h = alongX ? headTo(-sx, 0) : headTo(0, -sz);
@@ -868,7 +944,7 @@ function buildLevel(n) {
     G.warpTube = makeWarpTube(mx, mz, h);
   }
   // hunters
-  G.enemyTarget = clamp(Math.round((2 + (n - 1) * 0.8) * D.en), 1, 16);
+  G.enemyTarget = clamp(Math.round((L.huntersBase + (n - 1) * L.huntersPerLevel) * D.en), 1, L.huntersMax);
   for (let i = 0; i < G.enemyTarget; i++) spawnEnemy(rand);
   updateHud(true);
 }
@@ -879,11 +955,7 @@ function enemyType(rand) {
   if (n >= 3 - Math.min(G.diff, 2) && r < 0.38) return 'lancer';
   return 'hunter';
 }
-const ETYPES = {
-  hunter: { color: 0xff3fd8, scale: 1, hp: 3, speed: 22, turn: 1.9, sight: 120, pref: 45, range: 85, cd: 1.5, tol: 0.12, dmg: 9, pts: 250 },
-  lancer: { color: 0xff8a2a, scale: 0.85, hp: 2, speed: 34, turn: 2.6, sight: 140, pref: 0, range: 50, cd: 1.1, tol: 0.2, dmg: 7, pts: 300, ram: 14 },
-  warden: { color: 0xff3355, scale: 1.55, hp: 8, speed: 15, turn: 1.2, sight: 150, pref: 60, range: 105, cd: 2.2, tol: 0.18, dmg: 11, pts: 800, spread: true }
-};
+const ETYPES = CONFIG.enemies.types;
 function spawnEnemy(rand = G.rand, far = false) {
   const type = enemyType(rand), T = ETYPES[type];
   let p;
@@ -891,11 +963,11 @@ function spawnEnemy(rand = G.rand, far = false) {
     p = freeSpot(rand, 5, []);
     if (Math.hypot(p[0] - P.x, p[1] - P.z) > (far ? 140 : 110) && p[1] < 80) break;
   }
-  const lv = G.level, tank = makeTank(T.color, T.scale);
+  const lv = G.level, tank = makeTank(T.color, T.scale), E = CONFIG.enemies;
   const e = {
-    type, T, x: p[0], z: p[1], h: rand() * TAU, v: 0, hp: T.hp + Math.floor(lv / 6), cd: 1 + rand() * 2, tank, trail: new Trail(T.color, CONFIG.trail.enemy),
+    type, T, x: p[0], z: p[1], h: rand() * TAU, v: 0, hp: T.hp + Math.floor(lv / E.extraHpEvery), cd: 1 + rand() * 2, tank, trail: new Trail(T.color, CONFIG.trail.enemy),
     wx: p[0], wz: p[1], alert: 0, strafe: rand() < 0.5 ? 1 : -1, strafeT: 2, hitT: 0, phase: rand() * TAU, stuck: 0,
-    spd: T.speed * Math.min(1.9, 1 + (lv - 1) * 0.045) * DIFF[G.diff].spd, acc: Math.max(0.035, T.tol * 0.93 ** (lv - 1) * DIFF[G.diff].acc), cdMul: Math.max(0.35, 0.95 ** (lv - 1) * DIFF[G.diff].cd)
+    spd: T.speed * Math.min(E.maxSpeedBoost, 1 + (lv - 1) * E.speedPerLevel) * DIFF[G.diff].spd, acc: Math.max(E.sharpestAim, T.tol * E.aimPerLevel ** (lv - 1) * DIFF[G.diff].acc), cdMul: Math.max(E.fastestFire, E.fireRatePerLevel ** (lv - 1) * DIFF[G.diff].cd)
   };
   e.trail.reset(e.x, HOVER, e.z);
   G.enemies.push(e);
@@ -917,7 +989,7 @@ function makeCore(x, z) {
 }
 
 const ITEMS = {
-  shield: { color: 0x5dff9a, label: 'Shield +40' },
+  shield: { color: 0x5dff9a, label: 'Shield +' + CONFIG.powerups.shield },
   speed: { color: 0x3ab8ff, label: 'Speed boost' },
   rapid: { color: 0xffe14a, label: 'Full-auto' },
   cloak: { color: 0xff6bd8, label: 'Cloak' }
@@ -1114,7 +1186,7 @@ const shotMatW = new THREE.MeshBasicMaterial({ color: hdr(0xff4060, 5) });
 function fireShot(x, z, h, owner, mat, speed, dmg) {
   const m = new THREE.Mesh(SHOT_GEO, mat);
   m.position.set(x, HOVER + 0.2, z); m.rotation.y = h; scene.add(m);
-  G.shots.push({ m, x, z, vx: fwdX(h) * speed, vz: fwdZ(h) * speed, life: 1.7, owner, dmg });
+  G.shots.push({ m, x, z, vx: fwdX(h) * speed, vz: fwdZ(h) * speed, life: CONFIG.shots.life, owner, dmg });
 }
 function hasLOS(x0, z0, x1, z1) {
   const d = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(d / 4);
@@ -1140,8 +1212,9 @@ function pushOut(o, r) {
 
 // ---------- player ----------
 function resetPlayer() {
-  P.x = 0; P.z = ARENA - 30; P.h = 0; P.vx = P.vz = 0; P.turnV = 0; P.shield = 100;
-  P.alive = true; P.inv = 2.5; P.speedT = P.rapidT = P.cloakT = 0; P.fireCD = 0; P.side = 1; P.respawnT = 0;
+  const C = CONFIG.player;
+  P.x = 0; P.z = ARENA - 30; P.h = 0; P.vx = P.vz = 0; P.turnV = 0; P.shield = C.shield;
+  P.alive = true; P.inv = C.respawnSafeTime; P.speedT = P.rapidT = P.cloakT = 0; P.fireCD = 0; P.side = 1; P.respawnT = 0;
   P.energy = 1; P.fireBuf = 0; P.fireHeld = true; // let go of Space before the first shot
   P.tank.g.visible = true; P.trail.reset(P.x, HOVER, P.z);
 }
@@ -1151,11 +1224,11 @@ function damagePlayer(d, x, z) {
   burst(P.x, HOVER, P.z, 0x9ffaff, 14, 12, 0.5); SFX.hit();
   $('vig').style.boxShadow = 'inset 0 0 160px 40px rgba(255,40,120,.55)';
   setTimeout(() => { $('vig').style.boxShadow = 'inset 0 0 160px 40px rgba(255,40,120,0)'; }, 120);
-  if (x !== undefined) { const a = Math.atan2(P.z - z, P.x - x); P.vx += Math.cos(a) * 8; P.vz += Math.sin(a) * 8; }
+  if (x !== undefined) { const a = Math.atan2(P.z - z, P.x - x); P.vx += Math.cos(a) * CONFIG.player.knockback; P.vz += Math.sin(a) * CONFIG.player.knockback; }
   if (P.shield <= 0) killPlayer();
 }
 function killPlayer() {
-  P.shield = 0; P.alive = false; P.tank.g.visible = false; P.respawnT = 3;
+  P.shield = 0; P.alive = false; P.tank.g.visible = false; P.respawnT = CONFIG.player.respawnDelay;
   explode(P.x, P.z, 0x46f2ff, true); SFX.boom(true); G.shake = 2;
   G.lives--; G.diedThisLevel = true;
   if (G.warpTube && !G.warpTube.closed) setWarpClosed(G.warpTube, true);
@@ -1169,23 +1242,24 @@ function updatePlayer(dt) {
     else if (G.mode === 'play' && G.overT > 0) { G.overT -= dt; if (G.overT <= 0) gameOver(); }
     return;
   }
+  const C = CONFIG.player, PU = CONFIG.powerups;
   const thrust = (IN.up ? 1 : 0) - (IN.down ? 1 : 0);
   const turn = (IN.left ? 1 : 0) - (IN.right ? 1 : 0);
-  const boost = P.speedT > 0 ? 1.65 : 1;
-  const maxV = 34 * boost, acc = 52 * boost;
-  P.turnV = lerp(P.turnV, clamp(turn, -1, 1) * 2.3, Math.min(1, dt * 10));
+  const boost = P.speedT > 0 ? PU.speedBoost : 1;
+  const maxV = C.topSpeed * boost, acc = C.accel * boost;
+  P.turnV = lerp(P.turnV, clamp(turn, -1, 1) * C.turnRate, Math.min(1, dt * C.turnResponse));
   P.h += P.turnV * dt;
   const fx = fwdX(P.h), fz = fwdZ(P.h);
-  const t = clamp(thrust, -1, 1) * (thrust < 0 ? 0.6 : 1);
+  const t = clamp(thrust, -1, 1) * (thrust < 0 ? C.reverseThrust : 1);
   P.vx += fx * acc * t * dt; P.vz += fz * acc * t * dt;
   // keep momentum mostly along the nose so it drives like a tank, not ice
   const along = P.vx * fx + P.vz * fz, sx = P.vx - fx * along, sz = P.vz - fz * along;
-  const drag = Math.exp(-dt * (Math.abs(t) > 0 ? 0.6 : 1.8)), side = Math.exp(-dt * 6);
-  const nAlong = clamp(along * drag, -maxV * 0.6, maxV);
+  const drag = Math.exp(-dt * (Math.abs(t) > 0 ? C.thrustDrag : C.coastDrag)), side = Math.exp(-dt * C.grip);
+  const nAlong = clamp(along * drag, -maxV * C.reverseSpeed, maxV);
   P.vx = fx * nAlong + sx * side; P.vz = fz * nAlong + sz * side;
   P.x += P.vx * dt; P.z += P.vz * dt;
   const o = { x: P.x, z: P.z };
-  if (pushOut(o, 2.2)) { P.vx *= 0.5; P.vz *= 0.5; }
+  if (pushOut(o, C.radius)) { P.vx *= C.wallSlow; P.vz *= C.wallSlow; }
   P.x = o.x; P.z = o.z;
   // fire: an energy cannon. Semi-auto takes a fresh press per shot and recharges in between;
   // rapid fire turns on full-auto, so holding Space keeps it going.
@@ -1204,7 +1278,7 @@ function updatePlayer(dt) {
   if (shoot) {
     P.side = -P.side; P.shotT = G.time;
     const ox = Math.cos(P.h) * 0.9 * P.side, oz = -Math.sin(P.h) * 0.9 * P.side;
-    fireShot(P.x + fx * 2.6 + ox, P.z + fz * 2.6 + oz, P.h, 'p', shotMatP, 135, 1);
+    fireShot(P.x + fx * 2.6 + ox, P.z + fz * 2.6 + oz, P.h, 'p', shotMatP, CONFIG.weapon.shotSpeed, CONFIG.weapon.shotDamage);
     flash(P.x + fx * 3, HOVER, P.z + fz * 3, 0x9ffaff, 140, 22, 0.12);
     SFX.shoot();
   }
@@ -1214,6 +1288,7 @@ function updatePlayer(dt) {
 
 // ---------- enemies ----------
 function updateEnemies(dt) {
+  const E = CONFIG.enemies;
   const playing = G.mode === 'play' && P.alive;
   for (const e of G.enemies) {
     const T = e.T, dx = P.x - e.x, dz = P.z - e.z, dist = Math.hypot(dx, dz);
@@ -1232,10 +1307,10 @@ function updateEnemies(dt) {
       if (e.cd <= 0 && dist < T.range && aimErr < e.acc + 0.12 && visible) {
         e.cd = T.cd * e.cdMul * (0.8 + G.rand() * 0.4);
         const jitter = (G.rand() - 0.5) * e.acc;
-        const mat = e.type === 'warden' ? shotMatW : shotMatE, dmg = T.dmg * (1 + G.level * 0.04) * DIFF[G.diff].dmg;
+        const mat = e.type === 'warden' ? shotMatW : shotMatE, dmg = T.dmg * (1 + G.level * E.damagePerLevel) * DIFF[G.diff].dmg;
         const sx = e.x + fwdX(e.h) * 3 * T.scale, sz = e.z + fwdZ(e.h) * 3 * T.scale;
-        if (T.spread) for (const s of [-0.12, 0, 0.12]) fireShot(sx, sz, aim + jitter + s, 'e', mat, 95, dmg);
-        else fireShot(sx, sz, aim + jitter, 'e', mat, 105, dmg);
+        if (T.spread) for (const s of [-E.spreadAngle, 0, E.spreadAngle]) fireShot(sx, sz, aim + jitter + s, 'e', mat, E.spreadShotSpeed, dmg);
+        else fireShot(sx, sz, aim + jitter, 'e', mat, E.shotSpeed, dmg);
         if (dist < 140) SFX.eshoot();
       }
       if (aimErr < 0.5 && dist < T.range && !T.ram) desired = lerp(desired, aim, 0.6);
@@ -1267,7 +1342,7 @@ function updateEnemies(dt) {
     if (P.alive && dist < 4.4 * T.scale) {
       const a = Math.atan2(e.z - P.z, e.x - P.x), push = 4.4 * T.scale - dist;
       e.x += Math.cos(a) * push * 0.5; e.z += Math.sin(a) * push * 0.5; P.x -= Math.cos(a) * push * 0.5; P.z -= Math.sin(a) * push * 0.5;
-      if (playing && e.hitT <= 0) { damagePlayer(T.ram || 5, e.x, e.z); e.hitT = 0.8; e.v *= -0.5; }
+      if (playing && e.hitT <= 0) { damagePlayer(T.ram || E.bumpDamage, e.x, e.z); e.hitT = E.bumpCooldown; e.v *= -0.5; }
     }
     e.hitT -= dt;
     for (const f of G.enemies) if (f !== e) {
@@ -1278,16 +1353,16 @@ function updateEnemies(dt) {
   // keep the pressure on: lost hunters come back after a while
   if (G.mode === 'play' && G.enemies.length < G.enemyTarget) {
     G.reinforceT += dt;
-    if (G.reinforceT > Math.max(6, 14 - G.level * 0.6) / DIFF[G.diff].en) { G.reinforceT = 0; spawnEnemy(G.rand, true); }
+    if (G.reinforceT > Math.max(E.reinforceFastest, E.reinforceSlowest - G.level * E.reinforcePerLevel) / DIFF[G.diff].en) { G.reinforceT = 0; spawnEnemy(G.rand, true); }
   }
 }
 function killEnemy(e) {
   G.kills++;
   explode(e.x, e.z, e.T.color, e.type === 'warden'); SFX.boom(e.type === 'warden');
-  const kp = e.T.pts * (1 + Math.floor(G.level / 3)); G.score += kp; G.pts.kills += kp;
+  const kp = e.T.pts * (1 + Math.floor(G.level / CONFIG.scoring.killLevelStep)); G.score += kp; G.pts.kills += kp;
   scene.remove(e.tank.g); e.trail.dispose(); G.enemies.splice(G.enemies.indexOf(e), 1);
   const r = G.rand();
-  if (r < 0.3 * DIFF[G.diff].items) G.items.push(makeItem(r < 0.2 ? 'shield' : 'rapid', e.x, e.z));
+  if (r < CONFIG.enemies.dropChance * DIFF[G.diff].items) G.items.push(makeItem(r < 0.2 ? 'shield' : 'rapid', e.x, e.z));
   updateHud();
 }
 
@@ -1299,13 +1374,13 @@ function updateShots(dt) {
     let dead = s.life <= 0 || Math.abs(s.x) > ARENA || Math.abs(s.z) > ARENA;
     if (!dead) for (const o of G.obstacles) if (s.x > o.x0 && s.x < o.x1 && s.z > o.z0 && s.z < o.z1) { dead = true; burst(s.x, HOVER, s.z, s.owner === 'p' ? 0x9ffaff : 0xff5ae6, 10, 10, 0.4); break; }
     if (!dead && s.owner === 'p') {
-      for (const e of G.enemies) if (Math.hypot(e.x - s.x, e.z - s.z) < 2.6 * e.T.scale) {
+      for (const e of G.enemies) if (Math.hypot(e.x - s.x, e.z - s.z) < CONFIG.enemies.hitRadius * e.T.scale) {
         dead = true; e.hp -= s.dmg; e.alert = 6; e.flashT = 0.12;
         burst(s.x, HOVER, s.z, e.T.color, 16, 14, 0.5); flash(s.x, 2, s.z, e.T.color, 200, 25, 0.2);
         if (e.hp <= 0) killEnemy(e); else SFX.hit();
         break;
       }
-    } else if (!dead && s.owner === 'e' && P.alive && Math.hypot(P.x - s.x, P.z - s.z) < 2.5) {
+    } else if (!dead && s.owner === 'e' && P.alive && Math.hypot(P.x - s.x, P.z - s.z) < CONFIG.player.hitRadius) {
       dead = true; damagePlayer(s.dmg, s.x - s.vx * 0.05, s.z - s.vz * 0.05);
     }
     if (dead) { scene.remove(s.m); G.shots.splice(i, 1); }
@@ -1326,7 +1401,7 @@ function updateItems(dt) {
   for (let i = G.cores.length - 1; i >= 0; i--) {
     const c = G.cores[i];
     if (Math.hypot(c.x - P.x, c.z - P.z) < 4.2) {
-      scene.remove(c.g); G.cores.splice(i, 1); G.coresGot++; G.coresAll++; G.score += 150 * G.level; G.pts.cores += 150 * G.level;
+      scene.remove(c.g); G.cores.splice(i, 1); G.coresGot++; G.coresAll++; G.score += CONFIG.scoring.core * G.level; G.pts.cores += CONFIG.scoring.core * G.level;
       burst(c.x, 2.4, c.z, CORE_COLOR, 60, 16, 0.9); shock(c.x, c.z, CORE_COLOR, 12, 0.6); flash(c.x, 3, c.z, CORE_COLOR, 400, 40, 0.5); SFX.core();
       if (G.cores.length === 0) { G.gate = makeGate(); SFX.gate(); showMsg('Gate open', 'Get to the center of the arena', 3); }
       else showMsg(G.coresGot + ' / ' + G.coresTotal, 'Energy core', 1);
@@ -1339,11 +1414,12 @@ function updateItems(dt) {
       G.items.splice(i, 1);
       const C = ITEMS[it.kind];
       lootOpen(it); burst(it.x, 2.4, it.z, C.color, 30, 10, 0.7); burst(it.x, 2.4, it.z, 0xffd447, 16, 8, 0.6); shock(it.x, it.z, C.color, 8, 0.5); flash(it.x, 3, it.z, C.color, 260, 30, 0.4);
-      if (it.kind === 'shield') P.shield = Math.min(100, P.shield + 40);
-      else if (it.kind === 'speed') P.speedT = 10;
+      const PU = CONFIG.powerups;
+      if (it.kind === 'shield') P.shield = Math.min(CONFIG.player.shield, P.shield + PU.shield);
+      else if (it.kind === 'speed') P.speedT = PU.duration;
       else if (it.kind === 'rapid') P.rapidT = CONFIG.weapon.rapidTime;
-      else if (it.kind === 'cloak') P.cloakT = 10;
-      SFX.pickup(); showMsg(C.label, '', 1.2); G.score += 25; G.pts.items += 25; G.itemsGot++;
+      else if (it.kind === 'cloak') P.cloakT = PU.duration;
+      SFX.pickup(); showMsg(C.label, '', 1.2); G.score += CONFIG.scoring.powerup; G.pts.items += CONFIG.scoring.powerup; G.itemsGot++;
     }
   }
   if (G.gate && Math.hypot(P.x, P.z) < 6.5) levelClear();
@@ -1356,25 +1432,25 @@ function updateItems(dt) {
 // ---------- flow ----------
 function showMsg(a, b = '', dur = 2.2) { const m = $('msg'); m.innerHTML = ''; m.append(a); if (b) { const s = document.createElement('small'); s.textContent = b; m.append(s); } m.style.opacity = 1; G.msgT = dur; }
 function levelClear() {
-  const bonus = Math.max(0, Math.round((180 - G.levelTime) * 10)) + 500 * G.level;
+  const S = CONFIG.scoring, bonus = Math.max(0, Math.round((S.parTime - G.levelTime) * S.timeBonusPerSecond)) + S.levelClear * G.level;
   G.score += bonus; G.pts.levels += bonus; G.cleared++; G.mode = 'trans'; G.transT = 2.8; G.next = G.level + 1;
   SFX.clear(); showMsg('Level ' + G.level + ' clear', 'Bonus ' + bonus, 2.8);
   flash(P.x, 4, P.z, 0x46f2ff, 1500, 80, 1.2);
   $('warpfx').style.opacity = 0.35; setTimeout(() => { $('warpfx').style.opacity = 0; }, 900);
 }
 // warps go to the next multiple of 5: levels 1 to 4 go to 5, 5 to 9 go to 10, and so on
-function warpTarget(n) { return Math.floor(n / 5) * 5 + 5; }
+function warpTarget(n) { const w = CONFIG.levels.warpEvery; return Math.floor(n / w) * w + w; }
 function warp(skip) {
   const w = G.warpTube;
   if (w) { P.vx = -fwdX(w.h) * 22; P.vz = -fwdZ(w.h) * 22; G.warping = 1; }
-  G.mode = 'trans'; G.transT = 2.4; G.next = G.level + skip; G.score += 300 * skip; G.pts.warps += 300 * skip; G.warps++;
+  G.mode = 'trans'; G.transT = 2.4; G.next = G.level + skip; G.score += CONFIG.scoring.warpPerLevel * skip; G.pts.warps += CONFIG.scoring.warpPerLevel * skip; G.warps++;
   SFX.warp(); showMsg('Warp', 'Jumping to level ' + G.next, 2.4);
   $('warpfx').style.opacity = 0.55; setTimeout(() => { $('warpfx').style.opacity = 0; }, 1800);
   for (let i = 0; i < 4; i++) shock(P.x, P.z, 0xff6bf0, 20 + i * 10, 0.8 + i * 0.25);
 }
 function enterLevel(n) {
   G.warping = 0; P.tank.g.scale.setScalar(1);
-  resetPlayer(); buildLevel(n); P.inv = 2;
+  resetPlayer(); buildLevel(n); P.inv = CONFIG.player.levelStartSafeTime;
   if (!G.replay && n > G.maxLevel) { G.maxLevel = n; save('neontanks.maxLevel', n); }
   G.mode = 'play';
   showMsg('Level ' + n, G.coresTotal + ' cores · ' + G.style + ' arena' + (G.warpTube ? ' · warp tube to level ' + warpTarget(n) : ''), 3);
@@ -1385,7 +1461,7 @@ function newGame(n, opts = {}) {
   SFX.init();
   G.seed = cleanSeed(opts.seed || G.seed) || randomSeed();
   G.diff = clamp(opts.diff == null ? G.diff : opts.diff, 0, 3);
-  G.score = opts.score || 0; G.lives = opts.lives || 3; G.kills = 0; G.coresAll = 0; G.runTime = 0; G.endPt = null; G.cleared = 0; G.warps = 0; G.itemsGot = 0; G.startLevel = n;
+  G.score = opts.score || 0; G.lives = opts.lives || CONFIG.player.lives; G.kills = 0; G.coresAll = 0; G.runTime = 0; G.endPt = null; G.cleared = 0; G.warps = 0; G.itemsGot = 0; G.startLevel = n;
   G.pts = { cores: 0, kills: 0, levels: 0, warps: 0, items: 0, survival: 0 };
   G.replay = opts.replay || null; G.tick = 0; G.acc = 0;
   G.run = { seed: G.seed, diff: G.diff, level: n, score: G.score, lives: G.lives, data: [] };
@@ -1417,8 +1493,8 @@ function gameOver(replayDone) {
   $('overTitle').textContent = watching ? (replayDone ? 'Replay finished' : 'Replay ended') : 'Run over';
   const st = $('stats'); st.innerHTML = '';
   const add = (lbl, v) => { const d = document.createElement('div'); d.append(lbl + ' '); const b = document.createElement('b'); b.textContent = v; d.append(b); st.append(d); };
-  // survival bonus: 5 points per second you lasted, more on harder settings
-  G.pts.survival = Math.floor(G.runTime) * 5 * [1, 1, 2, 3][G.diff]; G.score += G.pts.survival;
+  // survival bonus: points per second you lasted, more on harder settings
+  G.pts.survival = Math.floor(G.runTime) * CONFIG.scoring.survivalPerSecond * DIFF[G.diff].survival; G.score += G.pts.survival;
   if (!watching) { G.run.final = G.score; if (G.score > G.best) { G.best = G.score; save('neontanks.best', G.best); } }
   const mm = Math.floor(G.runTime / 60), ss = String(Math.floor(G.runTime % 60)).padStart(2, '0');
   add('Reached level', G.level); add('Play time', mm + ':' + ss);

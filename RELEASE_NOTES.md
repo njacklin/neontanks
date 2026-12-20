@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.2.6
+- All the tunable numbers now live together in the CONFIG section at the top of the game code: arena size, difficulty settings, how your tank drives, power-up strength and timing, enemy stats and how they sharpen up each level, cores and hunters per level, warp tubes and every source of points. Each one has a short note on what it does, so tweaking the feel of the game is a one-line change.
+- Nothing plays any differently. Every number kept its value, and a batch of test replays plays out exactly the same before and after, so your saved replays still work.
+
 ## 0.2.5
 - Goodbye ammo! Your cannon is now an energy weapon. It's semi-auto: press Space for each shot, and it takes a moment to recharge in between. Press a hair early and the shot still goes out the instant it's ready, so mashing feels good.
 - Rapid fire now means full-auto: for 10 seconds you can just hold Space and keep firing.

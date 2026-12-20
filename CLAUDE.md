@@ -67,6 +67,7 @@ Touch screens get an on-screen stick and a Fire button.
 ## Code layout
 
 - Everything is in `index.html`: HTML and CSS for the HUD and menus, then one module script. Three.js 0.160.0 and fonts come from public CDNs.
+- Tunable numbers (speeds, timings, level ramps, points, trail and weapon settings) live in the `CONFIG` section at the top of the script. Put new ones there too rather than writing numbers inline. Changing a gameplay value changes how old replays play out.
 - Game rules run in a fixed-step simulation (1/60 s ticks) with seeded randomness, kept separate from rendering. That separation is what makes replays exact, so don't let rendering or `Math.random()` leak into game logic.
 - Arenas are built from a seed plus a difficulty (Easy, Normal, Hard, Brutal). Same seed, difficulty and level always give the same arena.
 - Replays record inputs once per tick. Replay codes look like `NT1|seed|difficulty|level|score|lives|inputs`; keep old codes working when the format changes.
