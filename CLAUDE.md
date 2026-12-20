@@ -1,0 +1,81 @@
+# Neon Tanks: project notes
+
+Hi! This file is the shared memory for anyone (human or Claude) working on Neon Tanks. It covers what the game is, how it should look and feel, and how we keep track of changes. Player-facing info lives in `README.md`; this file is the behind-the-scenes companion.
+
+## What it is
+
+Neon Tanks (working title) is Neil's original 3D arena tank game that runs in the browser. You pilot a glowing diamond-wedge hover tank across a neon, Tron-like grid, scoop up energy cores, crack open art deco loot boxes and dive into rainbow warp tubes, while computer tanks hunt you down. It's a love letter to the classic wireframe tank arena games, with its own look, levels and sound. It is not a recreation of any existing game, so keep names, art and levels original.
+
+The repo is public as a portfolio project.
+
+## Design principle
+
+**Very simple gameplay, set apart by small, thoughtful flourishes on top.** When choosing between a new mechanic and polishing an existing moment (a pickup animation, a camera move, a sound that sits in key with the music), lean toward the polish. New mechanics should be learnable in one go.
+
+## Art direction
+
+- **Lots of color.** Neon greens, yellows, blues and pinks on a near-black night. Glow everywhere: bloom, light trails, glowing edges.
+- **The grid.** A Tron-like neon floor and fences under a dark fog (`#040818`), with a starfield and violet wireframe peaks on the horizon.
+- **Tanks.** Glowing diamond-wedge hover tanks. Each tank leaves a light trail in its own color.
+- **Loot boxes.** Art deco: a sunburst panel inside a stepped gold frame, with an insignia for each power-up and a little opening animation on pickup.
+- **Warp tubes.** Rainbow, with a swirling mouth you drive into from the side.
+- **Type.** Audiowide for headings, Rajdhani for UI text (Google Fonts).
+
+### Palette
+
+| Role | Color |
+| --- | --- |
+| Player tank, UI cyan | `#46f2ff` |
+| Gold (cores, loot box frames, highlights) | `#ffd447` |
+| Fence and rainbow set | `#39ff88` green, `#ffe14a` yellow, `#3ab8ff` blue, `#ff4fd8` pink |
+| Shield | `#5dff9a` |
+| Ammo | `#b08cff` |
+| Speed boost | `#3ab8ff` |
+| Rapid fire | `#ffe14a` |
+| Cloak | `#ff6bd8` |
+| Hunter (enemy) | `#ff3fd8` pink |
+| Lancer (enemy) | `#ff8a2a` orange |
+| Warden (enemy) | `#ff3355` red |
+| Background ink | `#05070f` |
+
+Pickups and enemies should stay readable by color alone, so give anything new its own hue rather than reusing one.
+
+## How it plays
+
+- Collect every energy core, then drive into the gate that opens in the middle to clear the level.
+- Power-up loot boxes: shield, ammo, speed boost, rapid fire and cloak.
+- Each level is harder than the last: faster, more accurate hunters that fire more often, plus about one more hunter per level.
+- Warp tubes jump to the next multiple of 5 (1 to 4 go to 5, 5 to 9 go to 10). A tube closes with gold bars, and goes grey on the radar, once you lose a tank on that level.
+- Enemies: hunters keep their distance and shoot, lancers ram you, wardens are slow, tough and fire spreads.
+- End of a run: the game slows, the camera circles your wreck, and a results card shows objectives, play time and a points breakdown, with Play again, Retry level and Save.
+
+## Controls
+
+Both sets of keys work at once, for two-handed driving.
+
+| Action | Keys |
+| --- | --- |
+| Forward / backward | Up / Down arrow, or E / D |
+| Turn left / right | Left / Right arrow, or S / F |
+| Fire | Space |
+| Cockpit view | V |
+| Pause | P or Esc |
+| Sound on/off | M |
+
+Touch screens get an on-screen stick and a Fire button.
+
+## Code layout
+
+- Everything is in `index.html`: HTML and CSS for the HUD and menus, then one module script. Three.js 0.160.0 and fonts come from public CDNs.
+- Game rules run in a fixed-step simulation (1/60 s ticks) with seeded randomness, kept separate from rendering. That separation is what makes replays exact, so don't let rendering or `Math.random()` leak into game logic.
+- Arenas are built from a seed plus a difficulty (Easy, Normal, Hard, Brutal). Same seed, difficulty and level always give the same arena.
+- Replays record inputs once per tick. Replay codes look like `NT1|seed|difficulty|level|score|lives|inputs`; keep old codes working when the format changes.
+- Saved levels and replays live in the browser's local storage. Data from the earlier name (Shardline) carries over.
+- To run locally: open `index.html`, or `npx serve .`
+
+## How we work
+
+- **Voice.** Anything public in the repo (README, release notes, issue forms, commit messages) is written in a friendly, relaxed voice. When unsure about tone, ask Neil.
+- **Release notes.** Add an entry to `RELEASE_NOTES.md` at each checkpoint.
+- **To-do list.** Ideas (art direction, features, bugs) live in Neil's ideas log, kept outside the repo. Items come off the list once they're built and show up in the release notes instead.
+- **Issues.** Visitors can file Feature request and Bug report forms under Issues.
