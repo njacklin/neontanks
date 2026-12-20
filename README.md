@@ -47,8 +47,6 @@ Everything is in `index.html`: the HTML and CSS for the HUD and menus, then one 
 
 See `RELEASE_NOTES.md` for what changed in each checkpoint.
 
-## Feedback and ideas
+## Ideas and bug reports
 
-Feature requests and bug reports are welcome. Open an issue with the Feature request or Bug report template. For a bug, the seed, difficulty and a replay code make it easy to see exactly what happened.
-
-This is a personal portfolio project, so the code is written and maintained by its owner. You're welcome to fork it, but pull requests aren't being merged.
+I'd love to hear what you think! If you have an idea for the game or spot something that's broken, open an issue and pick Feature request or Bug report. For bugs, the seed, difficulty and a replay code (from the end-of-run card) let me see exactly what happened. Thanks for playing!
