@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest an idea for Neon Tanks
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for playing. Small, thoughtful touches are what this game is about, so ideas of any size are welcome.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What would you like to see, and what would it add to the game?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Gameplay
+        - Enemies
+        - Power-ups and warps
+        - Levels and arenas
+        - Look and effects
+        - Sound and music
+        - Controls
+        - Other
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Sketches, references or examples help.

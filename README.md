@@ -46,3 +46,9 @@ On touch screens there is an on-screen stick and a Fire button.
 Everything is in `index.html`: the HTML and CSS for the HUD and menus, then one module script. The game rules run in a fixed-step simulation with seeded randomness, kept separate from rendering, which is what lets replays play back exactly.
 
 See `RELEASE_NOTES.md` for what changed in each checkpoint.
+
+## Feedback and ideas
+
+Feature requests and bug reports are welcome. Open an issue with the Feature request or Bug report template. For a bug, the seed, difficulty and a replay code make it easy to see exactly what happened.
+
+This is a personal portfolio project, so the code is written and maintained by its owner. You're welcome to fork it, but pull requests aren't being merged.
