@@ -136,7 +136,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   </div>
   <div id="cross"></div>
   <div id="msg"></div>
-  <div id="hint"><kbd>↑</kbd><kbd>E</kbd> forward · <kbd>↓</kbd><kbd>D</kbd> back · <kbd>←</kbd><kbd>S</kbd> left · <kbd>→</kbd><kbd>F</kbd> right · <kbd>Space</kbd> fire</div>
+  <div id="hint"><kbd>↑</kbd><kbd>W</kbd> forward · <kbd>↓</kbd><kbd>S</kbd> back · <kbd>←</kbd><kbd>A</kbd> left · <kbd>→</kbd><kbd>D</kbd> right · <kbd>Space</kbd><kbd>Shift</kbd> fire</div>
 </div>
 
 <div id="touch"><div id="stick"><div id="knob"></div></div><button id="fireBtn">Fire</button></div>
@@ -159,25 +159,25 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     <div class="setup"><label>Replay code <input id="codeIn" placeholder="Paste a replay code" autocomplete="off" spellcheck="false"></label><button id="btnWatch" class="ghost">Watch</button></div>
     <div id="codeErr" class="err"></div>
     <div class="keys">
-      <div><kbd>↑</kbd><kbd>E</kbd> Forward</div>
-      <div><kbd>↓</kbd><kbd>D</kbd> Backward</div>
-      <div><kbd>←</kbd><kbd>S</kbd> Turn left</div>
-      <div><kbd>→</kbd><kbd>F</kbd> Turn right</div>
-      <div><kbd>Space</kbd> Fire</div>
+      <div><kbd>↑</kbd><kbd>W</kbd> Forward</div>
+      <div><kbd>↓</kbd><kbd>S</kbd> Backward</div>
+      <div><kbd>←</kbd><kbd>A</kbd> Turn left</div>
+      <div><kbd>→</kbd><kbd>D</kbd> Turn right</div>
+      <div><kbd>Space</kbd><kbd>Shift</kbd> Fire</div>
       <div><kbd>V</kbd> Cockpit view · <kbd>P</kbd> Pause · <kbd>M</kbd> Sound</div>
     </div>
     <div class="legend">
       <span style="color:var(--cy)"><i></i>Energy core: grab them all to open the gate</span>
       <span style="color:var(--grn)"><i></i>Shield</span>
       <span style="color:#3ab8ff"><i></i>Speed</span>
-      <span style="color:#ffe14a"><i></i>Rapid fire: hold Space for full-auto</span>
+      <span style="color:#ffe14a"><i></i>Rapid fire: hold fire for full-auto</span>
       <span style="color:#ff6bd8"><i></i>Cloak</span>
       <span style="color:#ff4fd8"><i></i>Warp tube: drive into its mouth to jump ahead</span>
     </div>
   </div>
   <div class="card" id="scrPause" style="display:none">
     <h2>Paused</h2>
-    <p class="tag" id="pauseInfo">Arrows and E S D F drive. Space fires.</p>
+    <p class="tag" id="pauseInfo">Arrows and W A S D drive. Space or Shift fires.</p>
     <button id="btnResume">Resume</button>
     <button id="btnSaveLvP" class="ghost">Save this level</button>
     <button id="btnQuit" class="ghost">Quit to title</button>
@@ -692,12 +692,13 @@ const SFX = {
 
 // ---------- input ----------
 const keys = {};
-const KEYMAP = { ArrowUp: 'up', KeyE: 'up', ArrowDown: 'down', KeyD: 'down', ArrowLeft: 'left', KeyS: 'left', ArrowRight: 'right', KeyF: 'right', Space: 'fire' };
+const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'fire', ShiftLeft: 'fire', ShiftRight: 'fire' };
+const held = new Set(); // physical keys down, so letting go of one key doesn't cancel another bound to the same action
 const inField = e => e.target && e.target.closest && e.target.closest('input,textarea,select');
 window.addEventListener('keydown', e => {
   if (inField(e)) return;
   const k = KEYMAP[e.code];
-  if (k) { keys[k] = true; if (G.mode === 'play') e.preventDefault(); }
+  if (k) { held.add(e.code); keys[k] = true; if (G.mode === 'play') e.preventDefault(); }
   if (e.repeat) return;
   if ((e.code === 'KeyP' || e.code === 'Escape') && G.mode === 'play') pause();
   else if ((e.code === 'KeyP' || e.code === 'Escape') && G.mode === 'paused') resume();
@@ -711,8 +712,12 @@ function liveBits() {
 }
 const IN = { up: false, down: false, left: false, right: false, fire: false };
 function setIn(b) { IN.up = !!(b & B_UP); IN.down = !!(b & B_DOWN); IN.left = !!(b & B_LEFT); IN.right = !!(b & B_RIGHT); IN.fire = !!(b & B_FIRE); }
-window.addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
-window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (G.mode === 'play') pause(); });
+window.addEventListener('keyup', e => {
+  const k = KEYMAP[e.code]; if (!k) return;
+  held.delete(e.code);
+  keys[k] = [...held].some(c => KEYMAP[c] === k);
+});
+window.addEventListener('blur', () => { held.clear(); for (const k in keys) keys[k] = false; if (G.mode === 'play') pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play') pause(); });
 
 // touch
@@ -1384,7 +1389,7 @@ function newGame(n, opts = {}) {
   G.pts = { cores: 0, kills: 0, levels: 0, warps: 0, items: 0, survival: 0 };
   G.replay = opts.replay || null; G.tick = 0; G.acc = 0;
   G.run = { seed: G.seed, diff: G.diff, level: n, score: G.score, lives: G.lives, data: [] };
-  for (const k in keys) keys[k] = false;
+  held.clear(); for (const k in keys) keys[k] = false;
   $('ov').classList.add('hide'); $('hud').classList.add('on');
   G.hintT = n === 1 && !G.replay ? 10 : 0; $('hint').style.opacity = G.hintT > 0 ? 1 : 0;
   $('hSeed').textContent = G.seed; $('hDiff').textContent = DIFF[G.diff].name;

@@ -20,11 +20,11 @@ Both sets of keys work at once, so you can drive with two hands.
 
 | Action | Keys |
 | --- | --- |
-| Forward | Up arrow or E |
-| Backward | Down arrow or D |
-| Turn left | Left arrow or S |
-| Turn right | Right arrow or F |
-| Fire | Space |
+| Forward | Up arrow or W |
+| Backward | Down arrow or S |
+| Turn left | Left arrow or A |
+| Turn right | Right arrow or D |
+| Fire | Space or either Shift |
 | Cockpit view | V |
 | Pause | P or Esc |
 | Sound on/off | M |
@@ -34,7 +34,7 @@ On touch screens there is an on-screen stick and a Fire button.
 ## How it plays
 
 - Collect every energy core in the arena, then drive into the gate that opens in the middle.
-- Your cannon runs on energy: tap Space for each shot and let it recharge in between. Power-up loot boxes: shield, speed boost, rapid fire (full-auto, so you can just hold Space) and cloak.
+- Your cannon runs on energy: tap fire for each shot and let it recharge in between. Power-up loot boxes: shield, speed boost, rapid fire (full-auto, so you can just hold fire) and cloak.
 - Levels get steadily harder: faster, sharper and more numerous hunters every level.
 - Warp tubes lie on the floor near a corner. Drive into the swirling mouth from the side to jump to the next multiple of 5 (levels 1 to 4 go to 5, 5 to 9 go to 10). A tube closes for the rest of the level once you lose a tank.
 - Enemies: hunters (pink) keep their distance and shoot, lancers (orange) ram you, and wardens (red) are slow, tough and fire spreads.

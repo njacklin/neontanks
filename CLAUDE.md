@@ -43,7 +43,7 @@ Pickups and enemies should stay readable by color alone, so give anything new it
 
 - Collect every energy core, then drive into the gate that opens in the middle to clear the level.
 - The cannon is an energy weapon: semi-auto (one press per shot, short recharge in between), with no ammo to run out of. The HUD energy bar shows the charge.
-- Power-up loot boxes: shield, speed boost, rapid fire (full-auto: hold Space, and the energy bar goes into its striped boost zone past 100%) and cloak.
+- Power-up loot boxes: shield, speed boost, rapid fire (full-auto: hold fire, and the energy bar goes into its striped boost zone past 100%) and cloak.
 - Each level is harder than the last: faster, more accurate hunters that fire more often, plus about one more hunter per level.
 - Warp tubes jump to the next multiple of 5 (1 to 4 go to 5, 5 to 9 go to 10). A tube closes with gold bars, and goes grey on the radar, once you lose a tank on that level.
 - Enemies: hunters keep their distance and shoot, lancers ram you, wardens are slow, tough and fire spreads.
@@ -55,9 +55,9 @@ Both sets of keys work at once, for two-handed driving.
 
 | Action | Keys |
 | --- | --- |
-| Forward / backward | Up / Down arrow, or E / D |
-| Turn left / right | Left / Right arrow, or S / F |
-| Fire | Space |
+| Forward / backward | Up / Down arrow, or W / S |
+| Turn left / right | Left / Right arrow, or A / D |
+| Fire | Space or either Shift |
 | Cockpit view | V |
 | Pause | P or Esc |
 | Sound on/off | M |
