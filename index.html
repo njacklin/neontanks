@@ -539,7 +539,15 @@ const SFX = {
       const c = this.ctx = new AC();
       this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : 0.6;
       const comp = c.createDynamicsCompressor(); this.out.connect(comp); comp.connect(c.destination);
-      this.music = c.createGain(); this.music.gain.value = 0.22; this.music.connect(this.out);
+      // music bus: drums straight in; bass, pads and arp go through a "duck" gain that dips on every kick
+      this.music = c.createGain(); this.music.gain.value = 0.17;
+      const mcomp = c.createDynamicsCompressor(); mcomp.threshold.value = -14; mcomp.ratio.value = 4;
+      this.music.connect(mcomp); mcomp.connect(this.out);
+      this.duck = c.createGain(); this.duck.connect(this.music);
+      this.padF = c.createBiquadFilter(); this.padF.type = 'lowpass'; this.padF.frequency.value = 600; this.padF.Q.value = 6; this.padF.connect(this.duck);
+      this.arpF = c.createBiquadFilter(); this.arpF.type = 'lowpass'; this.arpF.frequency.value = 3200; this.arpF.Q.value = 3; this.arpF.connect(this.duck);
+      const dly = c.createDelay(1), fb = c.createGain(), wet = c.createGain(); dly.delayTime.value = 60 / 124 * 0.75; fb.gain.value = 0.32; wet.gain.value = 0.28;
+      this.arpF.connect(dly); dly.connect(fb); fb.connect(dly); dly.connect(wet); wet.connect(this.music);
       const len = c.sampleRate; this.noiseBuf = c.createBuffer(1, len, c.sampleRate);
       const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       // hover hum: a soft open fifth (root, fifth, octave) with a slow shimmer, kept low in the mix
@@ -592,16 +600,60 @@ const SFX = {
     this.engFilt.frequency.setTargetAtTime(420 + k * 700, t, 0.25);
     this.engGain.gain.setTargetAtTime(on ? 0.012 + k * 0.022 : 0, t, 0.3);
   },
-  // short original loop: minor-key pulse, played only while a level runs
+  // An original four-on-the-floor loop at 124 BPM in A minor, played only while a level runs.
+  // 16 bars: the pad filter slowly opens, the arpeggio joins in bars 5-12, and bar 16 drops the kick for a short build.
+  note(m) { return 440 * 2 ** ((m - 69) / 12); },
+  kick(t) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(155, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+    g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+    o.connect(g); g.connect(this.music); o.start(t); o.stop(t + 0.45);
+    const d = this.duck.gain; d.cancelScheduledValues(t); d.setValueAtTime(0.28, t); d.linearRampToValueAtTime(1, t + 0.2);
+  },
+  noiseHit(t, type, freq, q, vol, dur, dest) {
+    const c = this.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = this.noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(dest || this.music); src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.02);
+  },
+  clap(t) { for (const o of [0, 0.011, 0.023]) this.noiseHit(t + o, 'bandpass', 1400, 1.2, 0.55, o === 0.023 ? 0.18 : 0.03); },
+  synth(t, m, dur, type, vol, dest, detune = 0, attack = 0.005) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = this.note(m); o.detune.value = detune;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.setValueAtTime(vol, t + Math.max(attack, dur * 0.6)); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+  },
   tick(playing) {
     const c = this.ctx; if (!c || !playing) { if (c) this.nextNote = c.currentTime + 0.05; return; }
-    const spb = 60 / 108 / 2, bass = [45, 45, 52, 45, 48, 48, 43, 50], arp = [69, 72, 76, 79, 76, 72, 74, 71];
-    while (this.nextNote < c.currentTime + 0.25) {
-      const s = this.step++, dl = Math.max(0, this.nextNote - c.currentTime), bar = Math.floor(s / 8) % 4;
-      const b = bass[(s >> 1) % 8] + (bar === 3 ? -2 : 0);
-      if (s % 2 === 0) this.tone(440 * 2 ** ((b - 69) / 12), spb * 1.6, 'sawtooth', 0.22, 0, dl, this.music);
-      if (s % 4 !== 1) this.tone(440 * 2 ** ((arp[s % 8] + (bar === 2 ? 2 : 0) - 69) / 12), spb * 0.9, 'triangle', 0.09, 0, dl, this.music);
-      this.nextNote += spb;
+    const s16 = 60 / 124 / 4;
+    // chords (root, then voicing) for a 4-bar cycle: Am9, Fmaj7, Cadd9, Gsus2 -> G
+    const PROG = [
+      { root: 33, pad: [57, 60, 64, 71] }, { root: 29, pad: [57, 60, 64, 65] },
+      { root: 36, pad: [55, 60, 62, 64] }, { root: 31, pad: [55, 57, 62, 67] }
+    ];
+    const ARP = [0, 2, 1, 3, 2, 1, 3, 0, 1, 3, 2, 0, 3, 1, 2, 3];
+    while (this.nextNote < c.currentTime + 0.2) {
+      const step = this.step++, t = Math.max(c.currentTime + 0.005, this.nextNote);
+      const st = step % 16, bar = Math.floor(step / 16) % 16, ch = PROG[bar % 4];
+      const build = bar === 15;
+      // drums
+      if (st % 4 === 0 && !build) this.kick(t);
+      if (st === 4 || st === 12) this.clap(t);
+      if (build && st >= 8) this.noiseHit(t, 'highpass', 2000 + st * 500, 0.7, 0.05 + (st - 8) * 0.02, 0.1);
+      if (st % 4 === 2) this.noiseHit(t, 'highpass', 7500, 0.8, 0.16, 0.11);
+      else if (st % 2 === 1) this.noiseHit(t, 'highpass', 9500, 0.8, 0.05, 0.03);
+      // bass: rolling offbeat eighths with an octave pop
+      if (st % 4 === 2) this.synth(t, ch.root, s16 * 1.7, 'sawtooth', 0.5, this.duck);
+      if (st === 7 || st === 15) this.synth(t, ch.root + 12, s16 * 0.9, 'square', 0.22, this.duck);
+      if (st === 0 && bar % 2 === 1) this.synth(t, ch.root, s16 * 1.2, 'sawtooth', 0.35, this.duck);
+      // filtered pad chord, swelling a little each bar
+      if (st === 0) {
+        for (const m of ch.pad) for (const dt of [-8, 8]) this.synth(t, m, s16 * 15, 'sawtooth', 0.045, this.padF, dt, 0.06);
+        this.padF.frequency.setTargetAtTime(500 + (bar % 8) * 260 + (bar >= 8 ? 900 : 0), t, 0.8);
+      }
+      // arpeggio on chord tones an octave up, in the middle of the 16-bar cycle
+      if (bar >= 4 && bar < 12) this.synth(t, ch.pad[ARP[st]] + 12, s16 * 0.8, 'square', 0.07, this.arpF);
+      this.nextNote += s16;
     }
   }
 };

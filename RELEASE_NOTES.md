@@ -1,5 +1,8 @@
 # Release notes
 
+## 0.2.2
+- Brand new music! An original electronic track at 124 BPM with a thumping four-on-the-floor kick, a punchy bass that ducks under every kick, filtered synth chords that slowly open up, a sparkly arpeggio with a little echo, and a short build every 16 bars. It sits under the sound effects, and M still mutes everything.
+
 ## 0.2.1
 - Neon Tanks is now playable on GitHub Pages.
 - If a browser can't start 3D graphics, the game now says so and suggests what to try, instead of showing a vague error.
