@@ -1,12 +1,12 @@
 # Neon Tanks
 
-A little side project: an original 3D arena tank game that runs right in your browser. You pilot a glowing diamond-wedge hover tank across a neon grid, scoop up energy cores, crack open art deco loot boxes and dive into rainbow warp tubes, all while computer tanks hunt you down. It's a love letter to the classic wireframe tank arena games, with its own look, levels and sound.
+A vibecoded side project just to help me learn how to use Claude.  
+
+Clanker's description: An original 3D arena tank game that runs right in your browser. You pilot a glowing diamond-wedge hover tank across a neon grid, scoop up energy cores, crack open art deco loot boxes and dive into rainbow warp tubes, all while computer tanks hunt you down. It's a love letter to the classic wireframe tank arena games, with its own look, levels and sound.
 
 **[Play it here](https://njacklin.github.io/neontanks/)** (it runs best on a desktop browser).
 
-Neon Tanks is a working title, and the game is still growing. Have a spin!
-
-## How to run
+## How to run on your own machine
 
 Open `index.html` in a modern desktop browser (Chrome, Edge, Firefox or Safari). It loads Three.js 0.160.0 and fonts from public CDNs, so it needs an internet connection. To serve it locally:
 
