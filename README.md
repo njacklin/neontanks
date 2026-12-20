@@ -1,6 +1,8 @@
 # Neon Tanks
 
-Neon Tanks (working title) is an original 3D arena tank game that runs in the browser. You drive a glowing diamond-wedge hover tank around a neon grid. You collect energy cores, drive over art deco loot boxes and take warp tubes to skip ahead, while computer-controlled tanks hunt you. It is inspired by classic wireframe tank arena games, but its name, art, levels, sounds and music are all its own.
+A little side project: an original 3D arena tank game that runs right in your browser. You pilot a glowing diamond-wedge hover tank across a neon grid, scoop up energy cores, crack open art deco loot boxes and dive into rainbow warp tubes, all while computer tanks hunt you down. It's a love letter to the classic wireframe tank arena games, with its own look, levels and sound.
+
+Neon Tanks is a working title, and the game is still growing. Have a spin!
 
 ## How to run
 
@@ -49,4 +51,4 @@ See `RELEASE_NOTES.md` for what changed in each checkpoint.
 
 ## Ideas and bug reports
 
-I'd love to hear what you think! If you have an idea for the game or spot something that's broken, open an issue and pick Feature request or Bug report. For bugs, the seed, difficulty and a replay code (from the end-of-run card) let me see exactly what happened. Thanks for playing!
+Got an idea, or found something odd? Feature request and bug report forms are under Issues. For bugs, the seed, difficulty and replay code from the end-of-run card are handy.
