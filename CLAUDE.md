@@ -25,8 +25,8 @@ The repo is public as a portfolio project.
 
 | Role | Color |
 | --- | --- |
-| Player tank, UI cyan | `#46f2ff` |
-| Gold (cores, loot box frames, highlights) | `#ffd447` |
+| Player tank, UI cyan, energy cores | `#46f2ff` |
+| Gold (loot box frames, highlights) | `#ffd447` |
 | Fence and rainbow set | `#39ff88` green, `#ffe14a` yellow, `#3ab8ff` blue, `#ff4fd8` pink |
 | Shield | `#5dff9a` |
 | Ammo | `#b08cff` |

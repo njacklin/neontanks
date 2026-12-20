@@ -1,5 +1,10 @@
 # Release notes
 
+## 0.2.4
+- Energy cores now glow in your tank's own cyan instead of gold, so they no longer look like the yellow rapid fire power-up.
+- Your spare tanks get their own spot in the HUD: a "Tanks" row with a little wedge icon for each one, set apart from the cores counter so it's clear which is which.
+- The title screen legend now says what cores are for: grab them all to open the gate.
+
 ## 0.2.3
 - Your light trail is much shorter now, and each segment fades out in under half a second, so it disappears even while you sit still. Enemy trails fade a bit more slowly, so you can still read where they've been.
 - The trail settings live in a new CONFIG section at the top of the game code, the first step toward keeping all the tunable numbers in one place.
