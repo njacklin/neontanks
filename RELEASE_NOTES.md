@@ -1,0 +1,24 @@
+# Release notes
+
+## 0.2
+- Levels now get steadily harder, the way a falling-block puzzle speeds up: each level brings faster, more accurate hunters that fire more often, plus one more hunter roughly every level.
+- Warp tubes take you up to the next multiple of 5 (levels 1 to 4 go to 5, 5 to 9 go to 10, and so on).
+- A warp tube only works if you haven't lost a tank on that level. Once you lose one, the tube closes with gold bars and goes grey on the radar.
+
+## 0.1.3
+- The end of a run is smoother. The game slows down, the camera circles your wreck, and a results card fades in over the arena.
+- The results card shows objectives and play time, plus a points breakdown: survival bonus, cores, tanks destroyed, levels cleared, warps and power-ups, adding up to the total.
+- New Retry level button on the results card. Replay tools fold away under the card.
+
+## 0.1.2
+- Quieter, softer driving hum: three soft tones in place of a buzzy sawtooth, in key with the music.
+
+## 0.1.1
+- Renamed to the working title Neon Tanks. Saved data from the earlier name carries over.
+
+## 0.1
+- First playable version: play against AI, two-handed controls (arrows plus E S D F, Space fires).
+- Seeded arena generator with five layout styles and four difficulty levels.
+- Art deco loot-box power-ups with pickup animations, and rainbow warp tubes you drive into.
+- Save this level, a saved list, and exact input replays with shareable codes.
+- Neon palette with bloom glow, light trails and radar.
