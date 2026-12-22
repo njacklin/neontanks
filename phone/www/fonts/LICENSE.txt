@@ -1,0 +1,2 @@
+Audiowide (Astigmatic) and Rajdhani (Indian Type Foundry) are licensed under the SIL Open Font License 1.1: https://openfontlicense.org
+The files come from Google Fonts (latin subset).

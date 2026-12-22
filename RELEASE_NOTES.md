@@ -1,5 +1,13 @@
 # Release notes
 
+## One repo for everything
+The iPhone version moved in! It used to live in its own repo, and now the web game and the phone game share this one. Nothing about how either one plays has changed.
+
+- The phone game is in `phone/`, its Xcode project is in `ios/`, and `android/` is saving a seat for later.
+- The phone's release notes are at the bottom of this page.
+- New license: the GNU GPL v3, from here on. Do what you like with the game, and if you pass your own version along, share your source too.
+- Building the iPhone app yourself? Your Apple team ID can live in a small file that Git ignores, so it never ends up in a commit.
+
 ## 0.5
 A big polish pass: cleaner lines, softer glow, roomier arenas and a simpler title screen.
 
@@ -65,3 +73,49 @@ A big polish pass: cleaner lines, softer glow, roomier arenas and a simpler titl
 - Art deco loot-box power-ups with pickup animations, and rainbow warp tubes you drive into.
 - Save this level, a saved list, and exact input replays with shareable codes.
 - Neon palette with bloom glow, light trails and radar.
+
+# iPhone release notes
+
+From before the phone version moved into this repo.
+
+## 0.5 (phone)
+- If there's a gap, you can drive through it. The two-tank gaps from the canyon arenas are now the rule for every arena style, both between blocks and around the edge of the arena. Seeds and replay codes from before this change will play out differently.
+- The glow under every tank is steady now. It used to flicker about five times a second, which looked like a heartbeat.
+
+## 0.4 (phone)
+- Wall and block edges are thin, solid neon lines now. No more dashes, and no more flicker while you drive. Tanks, cores, loot boxes, debris, the arena rail and the far-off peaks all use the same new lines.
+- A much smoother glow around your tank and the bad guys. It used to break up into little squares; now it's a soft, round halo, and each tank casts a pool of its own light on the floor.
+- The 3D view is sharper, with smoothed edges. The stars are round now instead of square.
+- Took the little glow dot off the tops of the walls, since it was getting cut in half.
+- The barrier around the arena fades away softly as it goes up, with no line flickering along the top.
+- Walls are properly solid. Up close, the camera could slip inside a wall and see right through it; now it slides in behind your tank instead.
+- Looks only: the rules, seeds and replay codes are unchanged.
+
+## 0.3 (phone)
+- A much tidier title screen that fits on the phone without scrolling: the title, difficulty, a big Play button, and three buttons for everything else. (Play against AI is now just Play, since it's the only mode.)
+- New How to Play page: the goal in three steps, the loot boxes and the enemies to watch out for, each with its own glowing color, plus warp tubes and how the cannon recharges.
+- Controls (formerly Tilt setup) now holds the quick tilt tips together with the neutral hold, range sliders and flips.
+- Speed-sensitive steering, with its own slider on the Controls page: tilt steering is softer when you're slow, for fine aiming, and a bit quicker when you're flying along. It starts at medium; slide it to off for the old feel.
+- The Done button on Controls, How to Play and Advanced Options now sits in the top right corner, next to the page title, so it's easy to find.
+- The tilt guide's dot now turns a deeper blue at full tilt instead of pink, and the reverse zone on the Controls page is violet now, since pink means bad guys.
+- Advanced Options holds the seed, New seed and the replay code box.
+- Roomier layout: the title sits at the top, an oversized, softly glowing Play button sits right in the middle with difficulty just below it, and How to Play, Controls and Advanced Options line up along the bottom.
+- Canyon arenas are open for driving now: every gap between the walls is at least two tanks wide, so you can drive right through. Before, the small gaps looked open but were just too narrow for a tank. Replay codes and seeds from before this change will play out differently on canyon levels.
+
+## 0.2 (phone)
+- New Tilt setup screen, on the title screen and under Pause > Tilt and steering. A live side view of your phone shows the drive, hover and reverse zones, so you can find a hold that feels comfy.
+- Sliders for your neutral hold, how far a tilt goes for full speed, and how far a turn goes for full steering. A "Use how I'm holding it" button sets neutral in one tap, and Defaults puts everything back.
+- Neutral now stays fixed at the angle you picked, and steering neutral is level. It starts at 10° back from upright, much closer to holding the phone straight up. If you liked the old way, switch Neutral to "Grab on start".
+- The flip options and the on-screen tilt guide toggle moved onto the setup screen. The old Low/Medium/High sensitivity setting is replaced by the two range sliders.
+
+## 0.1 (phone)
+- First iPhone build, made from the desktop game at 0.2.6. Everything plays the same: cores, gates, loot boxes, warp tubes, hunters, lancers and wardens, seeds, saved levels and replays.
+- Tilt to drive: tip the phone forward to go, back to reverse, and hold it at neutral to hover. Turn it like a steering wheel to steer. Throttle and steering are analog, so a small tilt is a gentle nudge and a partial tilt asks for a partial speed.
+- Your neutral angle comes from however you're holding the phone when you tap Play or Resume. A small tilt guide at the bottom shows where you are against neutral, pings green when neutral is set, and turns pink at full tilt.
+- Tap anywhere along the left or right side of the screen to fire. Each tap is a shot, holding works for full-auto, and the side you tap glows.
+- New pause screen options: radar, shield and energy bars, tilt guide, tilt sensitivity (Low, Medium, High), flip forward/back, flip steering, haptics, sound and camera view. They're remembered between runs.
+- Little haptic taps when you fire, a thump when you're hit, a heavy one when you lose a tank, and a happy buzz when you clear a level.
+- A compact HUD for landscape phones that stays clear of the notch.
+- Runs fully offline: fonts and Three.js are bundled in the app. The screen stays awake while you play.
+- New neon app icon and launch screen.
+- Replay codes from the phone start with `NP1`. Desktop `NT1` codes play back here exactly.

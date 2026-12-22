@@ -67,7 +67,16 @@ Touch screens get an on-screen stick and a Fire button.
 
 The title screen keeps only Play and difficulty up front (plus warps and saved runs once you have some), and should fit without scrolling. How to Play, Controls and Advanced Options (seed, replay code) are their own pages.
 
-## Code layout
+## Repo layout
+
+- `index.html`: the web game, served by GitHub Pages at the top of the site. It moves into `web/` later, once Pages publishes from a workflow.
+- `phone/`: the phone game (`phone/www/index.html`) and its notes, meant to be shared by iOS and Android. See `phone/CLAUDE.md`.
+- `ios/`: the Capacitor Xcode project. See `ios/CLAUDE.md`.
+- `android/`: nothing yet but a to-do list, in `android/CLAUDE.md`.
+- `scripts/`, `package.json`, `capacitor.config.json`: app build bits. They stay at the top because Capacitor looks for them, and for `ios/` and `android/`, there.
+- The two games are nearly the same file. Until they share one `game/` folder, a gameplay or visual change to one goes into the other too, in the same pull request.
+
+## Code layout (web)
 
 - Everything is in `index.html`: HTML and CSS for the HUD and menus, then one module script. Three.js 0.160.0 and fonts come from public CDNs.
 - Tunable numbers (speeds, timings, level ramps, points, trail and weapon settings) live in the `CONFIG` section at the top of the script. Put new ones there too rather than writing numbers inline. Changing a gameplay value changes how old replays play out.
@@ -78,11 +87,13 @@ The title screen keeps only Play and difficulty up front (plus warps and saved r
 - The `view` object draws the scene with MSAA and makes the glow itself, in place of `EffectComposer` and `UnrealBloomPass`. Sharpness and glow strength live in `CONFIG.graphics`.
 - Replays record inputs once per tick. Replay codes look like `NT1|seed|difficulty|level|score|lives|inputs`; breaking changes to the rules may abandon old replays, but let them degrade gracefully (play on and end normally, or show a friendly message) rather than break.
 - Saved levels and replays live in the browser's local storage. Data from the earlier name (Shardline) carries over.
-- To run locally: open `index.html`, or `npx serve .`
+- To run locally: open `index.html`, or `npm run web` (`npx serve .` works too)
 
 ## How we work
 
 - **Voice.** Anything public in the repo (README, release notes, issue forms, commit messages) is written in a friendly, relaxed voice. When unsure about tone, ask Neil.
-- **Release notes.** Add an entry to `RELEASE_NOTES.md` at each checkpoint.
+- **Release notes.** Add an entry to `RELEASE_NOTES.md` at each checkpoint, saying whether it's web, phone or both.
+- **License.** GPLv3, Neil's pick. Three.js (MIT) and the fonts (OFL) keep their own licenses. If other people contribute code, ask Neil how to handle it first, since it affects selling the app.
+- **No secrets in the repo.** It's public, history included. Signing details stay on Neil's Mac (`ios/App/Team.xcconfig` is git-ignored).
 - **To-do list.** Ideas (art direction, features, bugs) live in Neil's ideas log, kept outside the repo. Items come off the list once they're built and show up in the release notes instead.
 - **Issues.** Visitors can file Feature request and Bug report forms under Issues.
