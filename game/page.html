@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- slot: head -->
+<title>Neon Tanks</title>
+<meta name="claude:search" content="Neon Tanks is an original 3D arena tank game played in the browser. You pilot a glowing diamond-wedge hover tank across a neon grid, collect energy cores, drive over art deco loot boxes, drive into rainbow warp tubes to skip ahead and battle computer-controlled tanks. It has a retro-futuristic look with bloom lighting, light trails and a radar, similar in spirit to classic wireframe tank arena games.">
+<link href="game/fonts/fonts.css" rel="stylesheet">
+<link href="game/style.css" rel="stylesheet">
+<!-- slot: styles -->
+<script type="importmap">{"imports":{"three":"./game/vendor/three/three.module.js","three/addons/":"./game/vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+<div id="warpfx"></div>
+
+<div id="hud">
+  <div id="tl" class="panel">
+    <div class="big">NEON TANKS</div>
+    <div class="row"><span>Level <b id="hLevel">1</b></span><span>Score <b id="hScore">0</b></span><span>Best <b id="hBest">0</b></span></div>
+    <div class="row"><span>Seed <b id="hSeed">-</b></span><span id="hDiff"></span><span id="hRec"></span></div>
+  </div>
+  <div id="radarBox" class="panel"><canvas id="radar" width="340" height="340"></canvas></div>
+  <div id="bl" class="panel">
+    <div class="lbl"><span>Shield</span><b id="hShield">100</b></div>
+    <div class="bar"><i id="shBar"></i></div>
+    <div class="lbl"><span>Energy</span><b id="hWeap">Semi-auto</b></div>
+    <div id="enBox"><i id="enBar"></i></div>
+    <div id="fx"></div>
+  </div>
+  <div id="br" class="panel">
+    <div style="font-weight:700;color:var(--dim)">Cores</div>
+    <div class="big" id="hCores">0 / 5</div>
+    <div class="tanks"><span style="font-weight:700;color:var(--dim)">Tanks</span><span id="lives"></span></div>
+  </div>
+  <div id="cross"></div>
+  <!-- slot: hud -->
+  <div id="msg"></div>
+  <div id="hint"><kbd>↑</kbd><kbd>W</kbd> forward · <kbd>↓</kbd><kbd>S</kbd> back · <kbd>←</kbd><kbd>A</kbd> left · <kbd>→</kbd><kbd>D</kbd> right · <kbd>Space</kbd><kbd>Shift</kbd> fire</div>
+</div>
+
+<!-- slot: touch -->
+
+<div id="ov">
+  <div class="card" id="scrTitle">
+    <h1>NEON TANKS</h1>
+    <div class="tCenter">
+      <button id="btnPlay" class="tPlay">Play</button>
+      <label class="tDiff">Difficulty <select id="diffIn"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option><option value="3">Brutal</option></select></label>
+      <button id="btnCont" class="ghost" style="display:none"></button>
+      <div class="warp" id="warpRow">Warp to level
+        <span id="warpBtns"></span>
+      </div>
+    </div>
+    <div class="tMenu">
+      <button id="btnHow" class="ghost">How to Play</button>
+      <button id="btnControls" class="ghost">Controls</button>
+      <button id="btnAdv" class="ghost">Advanced Options</button>
+    </div>
+    <div id="savedBox" class="saved" style="display:none"><div class="sh">Saved levels and replays</div><div id="savedList"></div></div>
+  </div>
+  <div class="card" id="scrHow" style="display:none">
+    <div class="cardHead"><h2>How to Play</h2><button class="btnBack">Done</button></div>
+    <p class="howTag">Pilot a diamond-wedge hover tank. Grab every energy core, then reach the gate before the hunters take you down.</p>
+    <div class="howGrid">
+      <div class="howBox">
+        <div class="sh">The goal</div>
+        <ol class="howSteps">
+          <li><span class="gem" style="color:var(--cy)"></span><span>Grab every <b>energy core</b></span></li>
+          <li><span class="gem ring" style="color:#bffcff"></span><span>A <b>gate</b> opens in the middle</span></li>
+          <li><span class="gem" style="color:#ffe14a"></span><span>Drive into it to clear the level</span></li>
+        </ol>
+        <p class="howNote"><span class="gem tube"></span><b>Warp tubes</b> are shortcuts to later levels.</p>
+      </div>
+      <div class="howBox">
+        <div class="sh">Loot boxes</div>
+        <ul class="howList">
+          <li><span class="gem" style="color:var(--grn)"></span><span><b>Shield</b> tops you back up</span></li>
+          <li><span class="gem" style="color:#3ab8ff"></span><span><b>Speed</b> boost</span></li>
+          <li><span class="gem" style="color:#ffe14a"></span><span><b>Rapid fire</b>: hold fire for full-auto</span></li>
+          <li><span class="gem" style="color:#ff6bd8"></span><span><b>Cloak</b>: hunters lose sight of you</span></li>
+        </ul>
+      </div>
+      <div class="howBox">
+        <div class="sh">Watch out for</div>
+        <ul class="howList">
+          <li><span class="gem" style="color:#ff3fd8"></span><span><b>Hunters</b> keep their distance and shoot</span></li>
+          <li><span class="gem" style="color:#ff8a2a"></span><span><b>Lancers</b> try to ram you</span></li>
+          <li><span class="gem" style="color:#ff3355"></span><span><b>Wardens</b> are slow, tough and fire spreads</span></li>
+        </ul>
+        <p class="howNote">Your cannon recharges for a moment after every shot. Tap a hair early and it fires the instant it's ready.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="scrAdv" style="display:none">
+    <div class="cardHead"><h2>Advanced Options</h2><button class="btnBack">Done</button></div>
+    <p class="howTag">Every arena is built from a seed. Share one with a friend and you'll both get the same levels.</p>
+    <div class="setup">
+      <label>Seed <input id="seedIn" maxlength="12" autocomplete="off" spellcheck="false"></label>
+      <button id="btnDice" class="ghost">New seed</button>
+    </div>
+    <div class="setup"><label>Replay code <input id="codeIn" placeholder="Paste a replay code" autocomplete="off" spellcheck="false"></label><button id="btnWatch" class="ghost">Watch</button></div>
+    <div id="codeErr" class="err"></div>
+  </div>
+  <!-- slot: controls -->
+  <div class="card" id="scrPause" style="display:none">
+    <h2>Paused</h2>
+    <p class="tag" id="pauseInfo">Arrows and W A S D drive. Space or Shift fires.</p>
+    <!-- slot: pause -->
+    <button id="btnResume">Resume</button>
+    <button id="btnSaveLvP" class="ghost">Save this level</button>
+    <button id="btnQuit" class="ghost">Quit to title</button>
+  </div>
+  <div class="card" id="scrOver" style="display:none">
+    <h2 id="overTitle">Tank lost</h2>
+    <div id="stats"></div>
+    <div id="points"></div>
+    <button id="btnAgain">Play again</button>
+    <button id="btnRetry" class="ghost">Retry level</button>
+    <button id="btnSaveLvO" class="ghost">Save this level</button>
+    <button id="btnTitle" class="ghost">Title screen</button>
+    <details id="replayBox">
+      <summary class="sh">Replay of this run</summary>
+      <button id="btnWatchLast" class="ghost">Watch replay</button>
+      <button id="btnSaveRep" class="ghost">Save replay</button>
+      <button id="btnCopy" class="ghost">Copy replay code</button>
+      <textarea id="codeOut" readonly rows="2"></textarea>
+    </details>
+    <div id="toast" class="err"></div>
+  </div>
+</div>
+<div id="load">Loading the 3D engine…</div>
+
+<script>
+setTimeout(()=>{if(!window.__shardlineReady){const l=document.getElementById('load');if(l)l.textContent='The 3D engine could not load. <!-- slot: stalled -->'}},15000);
+</script>
+<!-- slot: main -->
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!-- The bits of the page only the phone version has. scripts/build.mjs drops each part into its slot in game/page.html. -->
+
+<!-- part: head -->
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#02030a">
+
+<!-- part: styles -->
+<link href="phone/style.css" rel="stylesheet">
+<link rel="icon" href="phone/favicon.png">
+<link rel="apple-touch-icon" href="phone/apple-touch-icon.png">
+
+<!-- part: hud -->
+  <div id="tiltG"><i id="tiltDot"></i></div>
+
+<!-- part: touch -->
+<div id="touch"><div class="fz" id="fireL"></div><div class="fz" id="fireR"></div><button id="pauseBtn" aria-label="Pause">II</button></div>
+<div id="turnMe"><svg viewBox="0 0 48 48"><rect x="15" y="4" width="18" height="40" rx="4" fill="none" stroke="#46f2ff" stroke-width="2.5"/><circle cx="24" cy="39" r="1.8" fill="#ff4fd8"/></svg>Turn your phone sideways</div>
+
+<!-- part: controls -->
+  <div class="card" id="scrControls" style="display:none">
+    <div class="cardHead"><h2>Controls</h2><button class="btnBack">Done</button></div>
+    <div class="tiltHow">
+      <div><b>Tilt forward</b> to drive</div>
+      <div><b>Tilt back</b> to reverse</div>
+      <div><b>Turn like a wheel</b> to steer</div>
+      <div><b>Tap either side</b> to fire</div>
+    </div>
+    <div class="keys">
+      <div><kbd>↑</kbd><kbd>W</kbd> Forward</div>
+      <div><kbd>↓</kbd><kbd>S</kbd> Backward</div>
+      <div><kbd>←</kbd><kbd>A</kbd> Turn left</div>
+      <div><kbd>→</kbd><kbd>D</kbd> Turn right</div>
+      <div><kbd>Space</kbd><kbd>Shift</kbd> Fire</div>
+      <div><kbd>V</kbd> Cockpit view · <kbd>P</kbd> Pause · <kbd>M</kbd> Sound</div>
+    </div>
+    <div class="tsWrap">
+      <div class="tsView">
+        <canvas id="tsCan" width="440" height="300"></canvas>
+        <div class="tsGuide"><i id="tsDot"></i></div>
+        <div id="tsLive" class="tsLive"></div>
+      </div>
+      <div class="tsSide"><div id="tsOpts"></div><p id="tsNote" class="tsNote"></p></div>
+    </div>
+  </div>
+
+<!-- part: pause -->
+    <div class="opts" id="opts"></div>
+
+<!-- part: stalled -->
+Try closing and reopening the app.
+
+<!-- part: main -->
+<script type="module" src="phone/main.js"></script>

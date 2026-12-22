@@ -69,25 +69,31 @@ The title screen keeps only Play and difficulty up front (plus warps and saved r
 
 ## Repo layout
 
-- `index.html`: the web game, served by GitHub Pages at the top of the site. It moves into `web/` later, once Pages publishes from a workflow.
-- `phone/`: the phone game (`phone/www/index.html`) and its notes, meant to be shared by iOS and Android. See `phone/CLAUDE.md`.
+- `game/`: the shared game: rules, arenas, tanks, visuals, sound, menus, plus Three.js and the fonts. Almost every change goes here, and both versions get it.
+- `web/`: only what's special to the web version: the keyboard and on-screen stick, its Controls page and layout.
+- `phone/`: only what's special to the phone: tilt, fire zones, haptics, its Controls page and layout. Meant to be shared by iOS and Android. See `phone/CLAUDE.md`.
 - `ios/`: the Capacitor Xcode project. See `ios/CLAUDE.md`.
 - `android/`: nothing yet but a to-do list, in `android/CLAUDE.md`.
-- `scripts/`, `package.json`, `capacitor.config.json`: app build bits. They stay at the top because Capacitor looks for them, and for `ios/` and `android/`, there.
-- The two games are nearly the same file. Until they share one `game/` folder, a gameplay or visual change to one goes into the other too, in the same pull request.
+- `scripts/`: `build.mjs` puts each version together in `dist/` (git-ignored, so never edit in there), `vendor.mjs` refreshes Three.js, `make_art.py` draws the app icon.
+- `.github/workflows/pages.yml`: builds the web game and publishes it on every change to `main`. The Pages source in the repo settings has to be GitHub Actions.
+- `package.json`, `capacitor.config.json`: app build bits. They stay at the top because Capacitor looks for them, and for `ios/` and `android/`, there.
 
-## Code layout (web)
+## Code layout
 
-- Everything is in `index.html`: HTML and CSS for the HUD and menus, then one module script. Three.js 0.160.0 and fonts come from public CDNs.
-- Tunable numbers (speeds, timings, level ramps, points, trail and weapon settings) live in the `CONFIG` section at the top of the script. Put new ones there too rather than writing numbers inline. Changing a gameplay value changes how old replays play out.
+- `game/main.js` runs the loop and exports `startGame(controls)`. `web/main.js` and `phone/main.js` each call it with their own controls. The full list of what a version can plug in is in `game/platform.js`; the shared game never checks which version it's in.
+- The rest of `game/` is one file per topic: `config`, `state` (`G` for the game, `P` for the player), `arena`, `enemies`, `player`, `shots`, `collisions`, `items`, `warp`, `flow` (levels and runs), `menus`, `hud`, `camera`, `replays`, `sound`, and the drawing files `stage`, `neon`, `view`, `world`, `tanks`, `effects`, `flourishes`.
+- Files import each other freely, sometimes in circles. That's fine inside functions, but code that runs as a file loads should only lean on `config`, `core`, `state` and the drawing files.
+- The page is `game/page.html` with named slots, filled from `web/page.html` or `phone/page.html`. Styles are `game/style.css`, then the version's own `style.css` on top.
+- Three.js 0.160.0 and the fonts are bundled in `game/`, so nothing loads from other sites.
+- Tunable numbers (speeds, timings, level ramps, points, trail and weapon settings) live in `CONFIG` in `game/config.js` (phone-only ones are in `phone/config.js`). Put new ones there too rather than writing numbers inline. Changing a gameplay value changes how old replays play out.
 - Game rules run in a fixed-step simulation (1/60 s ticks) with seeded randomness, kept separate from rendering. That separation is what makes replays exact, so don't let rendering or `Math.random()` leak into game logic.
 - Arenas are built from a seed plus a difficulty (Easy, Normal, Hard, Brutal). Same seed, difficulty and level always give the same arena.
 - Neon edges are camera-facing strips (`neonGeometry`, `neonMaterial`, `neonLines`), not Three.js lines, which come out dashed and shimmery. The line shader steps each line 0.5% closer to the eye so it wins over its own faces. Don't use `polygonOffset` on walls: at shallow angles it lets things behind them show through.
 - Walls must always hide what's behind them. They're only drawn from the outside, so `updateCamera` keeps the camera out of blocks (`camRoom`).
 - The `view` object draws the scene with MSAA and makes the glow itself, in place of `EffectComposer` and `UnrealBloomPass`. Sharpness and glow strength live in `CONFIG.graphics`.
-- Replays record inputs once per tick. Replay codes look like `NT1|seed|difficulty|level|score|lives|inputs`; breaking changes to the rules may abandon old replays, but let them degrade gracefully (play on and end normally, or show a friendly message) rather than break.
+- Replays record inputs once per tick, as one packed number: throttle and steering in -6..6 steps, plus fire. Replay codes look like `NP1|seed|difficulty|level|score|lives|inputs`, the same in both versions. Older web codes start with `NT1` and still play exactly. Breaking changes to the rules may abandon old replays, but let them degrade gracefully (play on and end normally, or show a friendly message) rather than break.
 - Saved levels and replays live in the browser's local storage. Data from the earlier name (Shardline) carries over.
-- To run locally: open `index.html`, or `npm run web` (`npx serve .` works too)
+- To run locally: `npm install` once, then `npm run web` or `npm run phone`. Run it again after a change. Opening the page straight from disk doesn't work, because browsers won't load a page's modules that way.
 
 ## How we work
 

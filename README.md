@@ -8,11 +8,14 @@ Clanker's description: An original 3D arena tank game that runs right in your br
 
 ## How to run on your own machine
 
-Open `index.html` in a modern desktop browser (Chrome, Edge, Firefox or Safari). It loads Three.js 0.160.0 and fonts from public CDNs, so it needs an internet connection. To serve it locally:
+You'll need [Node.js](https://nodejs.org/) (24 or newer) and a modern browser. From the top folder:
 
 ```
-npx serve .
+npm install
+npm run web
 ```
+
+Then open the address it prints. Everything the game needs is in the repo, so once it's installed it runs without a connection. After you change something, run `npm run web` again.
 
 ## Controls
 
@@ -43,16 +46,18 @@ On touch screens there is an on-screen stick and a Fire button.
 
 - Every arena is generated from a seed plus a difficulty setting (Easy, Normal, Hard, Brutal). Pick your own seed under Advanced Options on the title screen. The same seed, difficulty and level always build the same arena.
 - Save this level (pause screen or end screen) adds the level to a saved list on the title screen, kept in your browser.
-- Every run records its inputs once per fixed 1/60 s simulation tick. Watch it again, save it, or copy it as a replay code (`NT1|seed|difficulty|level|score|lives|inputs`) to paste back in later, also under Advanced Options.
+- Every run records its inputs once per fixed 1/60 s simulation tick. Watch it again, save it, or copy it as a replay code (`NP1|seed|difficulty|level|score|lives|inputs`) to paste back in later, also under Advanced Options. Codes work in the web and phone versions alike, and older `NT1` codes still play.
 
 ## Code layout
 
-- `index.html` is the web game.
-- `phone/` is the phone version of the game: tilt to drive, tap the sides to fire.
-- `ios/` is the Xcode project that turns it into an iPhone app.
+- `game/` is the game itself, shared by every version: the rules, arenas, tanks, visuals, sound and menus.
+- `web/` adds what the web version needs: the keyboard and the on-screen stick.
+- `phone/` adds what the phone version needs: tilt to drive, tap the sides to fire.
+- `ios/` is the Xcode project that turns the phone version into an iPhone app.
 - `android/` is saved for later.
+- `scripts/build.mjs` puts `game/` together with `web/` or `phone/`, ready to play, in `dist/`.
 
-The whole web game is in `index.html`: the HTML and CSS for the HUD and menus, then one module script. The game rules run in a fixed-step simulation with seeded randomness, kept separate from rendering, which is what lets replays play back exactly.
+The game rules run in a fixed-step simulation with seeded randomness, kept separate from rendering, which is what lets replays play back exactly.
 
 See `RELEASE_NOTES.md` for what changed in each checkpoint.
 

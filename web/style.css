@@ -1,0 +1,20 @@
+/* what only the web version needs, on top of game/style.css */
+/* the title card fills the window (up to a point), so Play lands in the middle and the menu sits at the bottom */
+#scrTitle{max-width:760px;min-height:min(calc(100dvh - 32px),680px)}
+@media(max-height:700px){#scrTitle h1{margin-bottom:0}.tCenter{gap:8px;padding:8px 0}button.tPlay{min-height:60px}.sh{margin-top:4px}.saved{margin:6px auto 0}}
+@media(max-height:480px){button.tPlay{min-height:52px;font-size:26px}.tCenter{gap:6px;padding:4px 0}}
+/* dim the arena behind the reading pages, and keep the touch controls out from under the menus */
+#ov.page{background:rgba(2,3,10,.74)}
+body:has(#ov:not(.hide)) #touch{display:none}
+/* a long list of saved runs scrolls in its own box, so the title screen stays put */
+.saved{width:100%}
+#savedList{max-height:min(150px,22dvh);overflow:auto}
+/* controls */
+.card#scrControls{max-width:680px}
+#scrControls .keys{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 10px}
+@media(max-width:600px){#scrControls .keys{grid-template-columns:1fr 1fr}.cardHead{padding:0 84px}.cardHead button{min-width:76px;padding:0 12px}.tMenu button{min-width:130px}}
+#touch{position:fixed;inset:0;pointer-events:none;display:none}
+#touch.on{display:block}
+#stick{position:absolute;left:24px;bottom:110px;width:130px;height:130px;border-radius:50%;border:2px solid rgba(70,242,255,.35);background:rgba(4,14,26,.35);pointer-events:auto}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(70,242,255,.35);box-shadow:0 0 14px rgba(70,242,255,.6)}
+#fireBtn{position:absolute;right:24px;bottom:120px;width:96px;height:96px;border-radius:50%;pointer-events:auto;font-size:18px}

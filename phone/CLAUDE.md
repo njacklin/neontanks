@@ -17,14 +17,10 @@ Same as the desktop game: **very simple gameplay, set apart by small, thoughtful
 
 ## Code layout
 
-- `phone/www/index.html` is the game, adapted from the web `index.html` at the top of the repo. Keep the two close: when a gameplay change lands in one, bring it to the other too.
-- Game rules still run in a fixed 1/60 s simulation with seeded randomness, separate from rendering. Inputs are recorded once per tick as one packed number (throttle and steering in -6..6 steps, plus fire). Phone replay codes are `NP1|seed|difficulty|level|score|lives|inputs`; `NT1` desktop codes still load, with their inputs converted exactly.
-- **The gap rule, for every arena style:** any gap between blocks, or between a block and the arena's edge, is at least `CONFIG.arena.minGap` (9 units, about two tanks wide). Blocks can touch or overlap, but never leave a squeeze. `openGaps` applies it to every layout `genObstacles` makes, so new styles get it for free. The web game has the same rule, so the same seed makes the same arena in both.
-- Full throttle drives exactly like the desktop game. Partial throttle eases off once you pass the asked-for share of top speed.
-- Three.js 0.160.0 and the fonts are bundled in `phone/www/vendor` and `phone/www/fonts`, so the app works offline. `npm run vendor` refreshes Three.js.
-- Neon edges are camera-facing strips (`neonGeometry`, `neonMaterial`, `neonLines`), not Three.js lines, which come out dashed and shimmery. The line shader steps each line 0.5% closer to the eye so it wins over its own faces. Don't use `polygonOffset` on walls: at shallow angles it lets things behind them show through.
-- Walls must always hide what's behind them. They're only drawn from the outside, so `updateCamera` keeps the camera out of blocks (`camRoom`).
-- The `view` object draws the scene with MSAA and makes the glow itself, in place of `EffectComposer` and `UnrealBloomPass`. Sharpness and glow strength live in `CONFIG.graphics`. The web game works the same way, plus a cap for very large windows.
+- The game itself is in `game/`, shared with the web version. The main `CLAUDE.md` covers it, including the neon lines, walls, glow and the gap rule. This folder only holds what's special to the phone, so a gameplay change never goes here.
+- `controls.js` has the fire zones, tilt, haptics, the pause screen options and the tilt setup page. The object it exports at the bottom is what the shared game calls (see `game/platform.js`).
+- `config.js` adds `CONFIG.tilt` and `CONFIG.touch`. `page.html` holds the phone's parts of the page and `style.css` its layout. Layout rules start with `.phone`, which is only on for touch screens and the app.
+- Tilt gives partial throttle: the tank eases off once it passes the asked-for share of top speed. Full tilt drives exactly like a key held down.
 - Haptics go through `@capacitor/haptics` via `window.Capacitor.Plugins.Haptics`, and do nothing in a browser.
 
 ## How we work
