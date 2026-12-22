@@ -54,3 +54,9 @@ See `RELEASE_NOTES.md` for what changed in each checkpoint.
 ## Ideas and bug reports
 
 Got an idea, or found something odd? Feature request and bug report forms are under Issues. For bugs, the seed, difficulty and replay code from the end-of-run card are handy.
+
+## License
+
+Neon Tanks is free software under the [GNU GPL v3](LICENSE). Play it, take it apart, change it, share it. If you pass your own version along, even for money, share its source code under the same license. (Copyright 2026 Neil Jacklin. Versions from before the switch stay under MIT.)
+
+Three.js (MIT) and the Audiowide and Rajdhani fonts (Open Font License) belong to their makers and keep their own licenses.
