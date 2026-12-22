@@ -123,7 +123,7 @@ export function updateItems(dt) {
   for (let i = G.cores.length - 1; i >= 0; i--) {
     const c = G.cores[i];
     if (Math.hypot(c.x - P.x, c.z - P.z) < 4.2) {
-      scene.remove(c.g); G.cores.splice(i, 1); G.coresGot++; G.coresAll++; G.score += CONFIG.scoring.core * G.level; G.pts.cores += CONFIG.scoring.core * G.level;
+      scene.remove(c.g); G.cores.splice(i, 1); G.coreT = G.levelTime; G.lostTo = null; G.coresGot++; G.coresAll++; G.score += CONFIG.scoring.core * G.level; G.pts.cores += CONFIG.scoring.core * G.level;
       burst(c.x, 2.4, c.z, CORE_COLOR, 60, 16, 0.9); shock(c.x, c.z, CORE_COLOR, 12, 0.6); flash(c.x, 3, c.z, CORE_COLOR, 400, 40, 0.5); SFX.core();
       if (G.cores.length === 0) { G.gate = makeGate(); SFX.gate(); showMsg('Gate open', 'Get to the center of the arena', 3); }
       else showMsg(G.coresGot + ' / ' + G.coresTotal, 'Energy core', 1);

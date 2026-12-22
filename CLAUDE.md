@@ -16,7 +16,8 @@ The repo is public as a portfolio project.
 
 - **Lots of color.** Neon greens, yellows, blues and pinks on a near-black night. Glow everywhere: soft halos, light trails, thin solid neon edges.
 - **The grid.** A Tron-like neon floor and fences under a dark fog (`#040818`), with a starfield and violet wireframe peaks on the horizon.
-- **Tanks.** Glowing diamond-wedge hover tanks. Each tank leaves a light trail in its own color.
+- **Tanks.** Glowing diamond-wedge hover tanks. Each tank leaves a snail trail on the floor in its own color: a ribbon along where it has been that fades over time. Enemy trails fade much slower than the player's, so they're easy to track.
+- **The tether.** After 30 seconds without a core, a dashed, pulsing line leads the player to the closest one. It never switches target until a core is collected. Only the player gets one, never the enemies.
 - **Loot boxes.** Art deco: a sunburst panel inside a stepped gold frame, with an insignia for each power-up and a little opening animation on pickup.
 - **Warp tubes.** Rainbow, with a swirling mouth you drive into from the side.
 - **Type.** Audiowide for headings, Rajdhani for UI text (Google Fonts).
@@ -81,7 +82,7 @@ The title screen keeps only Play and difficulty up front (plus saved runs once y
 ## Code layout
 
 - `game/main.js` runs the loop and exports `startGame(controls)`. `web/main.js` and `phone/main.js` each call it with their own controls. The full list of what a version can plug in is in `game/platform.js`; the shared game never checks which version it's in.
-- The rest of `game/` is one file per topic: `config`, `state` (`G` for the game, `P` for the player), `arena`, `enemies`, `player`, `shots`, `collisions`, `items`, `warp`, `flow` (levels and runs), `menus`, `hud`, `camera`, `replays`, `sound`, and the drawing files `stage`, `neon`, `view`, `world`, `tanks`, `effects`, `flourishes`.
+- The rest of `game/` is one file per topic: `config`, `state` (`G` for the game, `P` for the player), `arena`, `enemies`, `player`, `shots`, `collisions`, `items`, `warp`, `flow` (levels and runs), `menus`, `hud`, `camera`, `replays`, `sound`, and the drawing files `stage`, `neon`, `view`, `world`, `tanks`, `tether`, `effects`, `flourishes`.
 - Files import each other freely, sometimes in circles. That's fine inside functions, but code that runs as a file loads should only lean on `config`, `core`, `state` and the drawing files.
 - The page is `game/page.html` with named slots, filled from `web/page.html` or `phone/page.html`. Styles are `game/style.css`, then the version's own `style.css` on top.
 - Three.js 0.160.0 and the fonts are bundled in `game/`, so nothing loads from other sites.

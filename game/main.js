@@ -17,6 +17,8 @@ import { enterLevel, newGame } from './flow.js';
 import { gameOver, setTitleWarps, renderSaved, showScreen } from './menus.js';
 import { updateHud, updateEnergyBar, drawRadar } from './hud.js';
 import { syncTank, updateCamera } from './camera.js';
+import { fadeTrails } from './tanks.js';
+import { updateTether } from './tether.js';
 import { platform } from './platform.js';
 
 // ---------- main loop ----------
@@ -67,14 +69,15 @@ function frame(now) {
   // visuals
   if (P.alive && G.mode !== 'title') {
     const blink = P.inv > 0 ? (Math.sin(t * 30) > 0 ? 0.35 : 1) : 1, cloak = P.cloakT > 0 ? 0.28 : 1;
-    syncTank(P.tank, P.trail, P.x, P.z, P.h, P.turnV, t, 0, blink * cloak);
+    syncTank(P.tank, P.trail, P.x, P.z, P.h, P.turnV, t, 0, blink * cloak, cloak);
     P.tank.g.visible = !(G.cockpit && G.mode === 'play');
     playerLight.position.set(P.x, 3.5, P.z); playerLight.intensity = 26;
-  } else { playerLight.intensity = 0; P.trail.write(0); }
+  } else { playerLight.intensity = 0; P.trail.draw(G.mode === 'title' ? 0 : 1); }
   for (const e of G.enemies) {
     syncTank(e.tank, e.trail, e.x, e.z, e.h, e.turnV || 0, t, e.phase);
     if (e.flashT > 0) { e.flashT -= dt; e.tank.bodyMat.emissiveIntensity = 1.2; } else e.tank.bodyMat.emissiveIntensity = 0.14;
   }
+  fadeTrails(); updateTether();
   fenceMat.uniforms.uTime.value = t;
   updateCamera(dt);
   if (G.mode === 'play') SFX.engine(Math.hypot(P.vx, P.vz), P.alive); else if (running) SFX.engine(0, false);
