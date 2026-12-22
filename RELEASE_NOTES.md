@@ -1,6 +1,6 @@
 # Release notes
 
-## 0.3
+## 0.5
 A big polish pass: cleaner lines, softer glow, roomier arenas and a simpler title screen.
 
 - Wall and block edges are thin, solid neon lines now. No more dashes, and no more flicker while you drive. Tanks, cores, loot boxes, debris, the arena rail and the far-off peaks all use the same new lines.
