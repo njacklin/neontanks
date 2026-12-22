@@ -58,7 +58,6 @@ body.noGuide #tiltG{display:none}
 .phone #scrTitle{min-height:calc(100dvh - 24px)}
 .phone #scrTitle h1{margin:4px 0 0}
 .phone .tCenter{gap:12px;padding:10px 0}
-@media(max-height:380px){.phone .tCenter{gap:8px;padding:6px 0}}
 .phone .saved{margin:10px auto 0}
 .phone .srow button{min-height:36px}
 .phone .howGrid{grid-template-columns:repeat(3,minmax(0,1fr))}

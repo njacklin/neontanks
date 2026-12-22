@@ -66,7 +66,8 @@ function toTitle() {
   buildLevel(1); G.rand = Math.random; setTitleWarps(); renderSaved(); showScreen('scrTitle'); SFX.engine(0, false);
 }
 export function setTitleWarps() {
-  const box = $('warpBtns'); box.innerHTML = '';
+  const box = $('warpBtns'); if (!box) return; // only the web title screen has these
+  box.innerHTML = '';
   const L = CONFIG.levels;
   for (const n of L.startChoices) {
     const need = n - L.startAhead, locked = need > Math.max(G.maxLevel, 1); // the first choice is always open
