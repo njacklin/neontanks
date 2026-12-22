@@ -29,10 +29,10 @@ Both sets of keys work at once, so you can drive with two hands.
 | Turn right | Right arrow or D |
 | Fire | Space or either Shift |
 | Cockpit view | V |
-| Pause | P or Esc |
+| Pause | P or Esc (or the II button on a touch screen) |
 | Sound on/off | M |
 
-On touch screens there is an on-screen stick and a Fire button.
+On touch screens there is an on-screen stick, a Fire button and a little II button to pause.
 
 ## How it plays
 

@@ -18,3 +18,7 @@ body:has(#ov:not(.hide)) #touch{display:none}
 #stick{position:absolute;left:24px;bottom:110px;width:130px;height:130px;border-radius:50%;border:2px solid rgba(70,242,255,.35);background:rgba(4,14,26,.35);pointer-events:auto}
 #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(70,242,255,.35);box-shadow:0 0 14px rgba(70,242,255,.6)}
 #fireBtn{position:absolute;right:24px;bottom:120px;width:96px;height:96px;border-radius:50%;pointer-events:auto;font-size:18px}
+/* II sits top center, or tucks in under the radar when the screen is too narrow for that */
+#pauseBtn{min-height:44px;height:44px;min-width:56px}
+@media(max-width:700px){#pauseBtn{left:auto;right:14px;top:206px;transform:none}}
+@media(max-width:600px){#pauseBtn{top:156px}}

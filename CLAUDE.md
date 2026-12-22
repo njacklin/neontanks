@@ -64,7 +64,7 @@ Both sets of keys work at once, for two-handed driving.
 | Pause | P or Esc |
 | Sound on/off | M |
 
-Touch screens get an on-screen stick and a Fire button.
+Touch screens get an on-screen stick, a Fire button and a little II pause button.
 
 The title screen keeps only Play and difficulty up front (plus saved runs once you have some), and should fit without scrolling. The web version adds the Warp to level buttons; the phone leaves them out to keep its first screen super clean. How to Play, Controls and Advanced Options (seed, replay code) are their own pages.
 

@@ -3,6 +3,7 @@
 ## More on the pause screen (web)
 - The web version's pause screen now has the same handy switches as the phone: radar, shield and energy bars, sound, and chase or cockpit view. Radar, bars, sound and view all stick between runs.
 - Forgot a key mid-game? There's a Controls button right there too, and Done takes you back to your paused game.
+- Playing in your phone's browser? There's now a little II button to pause, just like in the app.
 - M and V still work while you're paused, and the switches keep up.
 
 ## Snail trails and a helping hand (web and phone)
