@@ -1,0 +1,27 @@
+{
+  "name": "neontanks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Neon Tanks: a neon arena tank game for the browser and iPhone",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "sync": "cap sync ios",
+    "open": "cap open ios",
+    "web": "serve .",
+    "phone": "serve phone/www",
+    "vendor": "node scripts/vendor.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "serve": "^14.2.8"
+  }
+}

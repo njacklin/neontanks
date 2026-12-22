@@ -1,0 +1,4 @@
+// Your Apple team ID goes in Team.xcconfig, next to this file, so it stays on your Mac:
+//   DEVELOPMENT_TEAM = ABCDE12345
+// Git ignores Team.xcconfig, and the project still opens fine without it.
+#include? "Team.xcconfig"

@@ -4,7 +4,7 @@ A vibecoded side project just to help me learn how to use Claude.
 
 Clanker's description: An original 3D arena tank game that runs right in your browser. You pilot a glowing diamond-wedge hover tank across a neon grid, scoop up energy cores, crack open art deco loot boxes and dive into rainbow warp tubes, all while computer tanks hunt you down. It's a love letter to the classic wireframe tank arena games, with its own look, levels and sound.
 
-**[Play it here](https://njacklin.github.io/neontanks/)** (it runs best on a desktop browser).
+**[Play it here](https://njacklin.github.io/neontanks/)** (it runs best on a desktop browser). There's an iPhone version too, with tilt controls: see [`phone/`](phone/README.md) for how to put it on your own phone.
 
 ## How to run on your own machine
 
@@ -47,7 +47,12 @@ On touch screens there is an on-screen stick and a Fire button.
 
 ## Code layout
 
-Everything is in `index.html`: the HTML and CSS for the HUD and menus, then one module script. The game rules run in a fixed-step simulation with seeded randomness, kept separate from rendering, which is what lets replays play back exactly.
+- `index.html` is the web game.
+- `phone/` is the phone version of the game: tilt to drive, tap the sides to fire.
+- `ios/` is the Xcode project that turns it into an iPhone app.
+- `android/` is saved for later.
+
+The whole web game is in `index.html`: the HTML and CSS for the HUD and menus, then one module script. The game rules run in a fixed-step simulation with seeded randomness, kept separate from rendering, which is what lets replays play back exactly.
 
 See `RELEASE_NOTES.md` for what changed in each checkpoint.
 
@@ -57,6 +62,6 @@ Got an idea, or found something odd? Feature request and bug report forms are un
 
 ## License
 
-Neon Tanks is free software under the [GNU GPL v3](LICENSE). Play it, take it apart, change it, share it. If you pass your own version along, even for money, share its source code under the same license. (Copyright 2026 Neil Jacklin. Versions from before the switch stay under MIT.)
+Neon Tanks is free software under the [GNU GPL v3](LICENSE). Play it, take it apart, change it, share it. If you pass your own version along, even for money, share its source code under the same license. (Copyright 2026 Neil Jacklin. Web versions from before the switch stay under MIT; the phone version has always been GPL here.)
 
 Three.js (MIT) and the Audiowide and Rajdhani fonts (Open Font License) belong to their makers and keep their own licenses.
