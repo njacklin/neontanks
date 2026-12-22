@@ -5,11 +5,14 @@
   "description": "Neon Tanks: a neon arena tank game for the browser and iPhone",
   "license": "GPL-3.0-only",
   "scripts": {
-    "sync": "cap sync ios",
+    "build": "node scripts/build.mjs",
+    "web": "npm run build && serve dist/web",
+    "phone": "npm run build && serve dist/phone",
+    "sync": "npm run build && cap sync ios",
     "open": "cap open ios",
-    "web": "serve .",
-    "phone": "serve phone/www",
-    "vendor": "node scripts/vendor.mjs"
+    "vendor": "node scripts/vendor.mjs",
+    "postinstall": "node scripts/build.mjs",
+    "capacitor:copy:before": "node scripts/build.mjs"
   },
   "engines": {
     "node": ">=24"

@@ -23,10 +23,12 @@ A keyboard still works too (arrows or W A S D, Space or Shift to fire), which is
 
 ## What's in here
 
-- `phone/www/` is the game itself: `index.html` plus its fonts and a local copy of Three.js, so the app works with no connection.
+- `game/` is the game itself, shared with the web version. It includes its fonts and a copy of Three.js, so the app works with no connection.
+- `phone/` adds the phone bits: tilt, the fire zones, haptics and the phone layout.
+- `scripts/build.mjs` puts those two together in `dist/phone/`.
 - `ios/` is the Xcode project. It's a [Capacitor](https://capacitorjs.com/) app: a native iPhone shell around the web game.
 - `android/` is a placeholder for now.
-- `scripts/vendor.mjs` copies Three.js out of `node_modules` into `phone/www/vendor` (`npm run vendor`).
+- `scripts/vendor.mjs` copies Three.js out of `node_modules` into `game/vendor` (`npm run vendor`).
 - `scripts/make_art.py` draws the app icon and launch screen (needs Pillow).
 
 ## Build it onto your iPhone
@@ -34,7 +36,7 @@ A keyboard still works too (arrows or W A S D, Space or Shift to fire), which is
 You need a Mac with Xcode 27 or newer, Node.js 24 or newer, and an iPhone with a cable. Run the commands from the top folder of the repo.
 
 1. `npm install`
-2. `npx cap sync ios` (copies `phone/www/` into the Xcode project; run it again after any change in there)
+2. `npx cap sync ios` (builds the phone game and copies it into the Xcode project; run it again after any change to the game)
 3. `npx cap open ios` to open the project in Xcode.
 4. In Xcode, pick the **App** target, open **Signing & Capabilities** and choose your team. A free Apple ID works: add it under Xcode > Settings > Accounts and it shows up as a Personal Team. If you're not Neil, change the Bundle Identifier on that page to something of your own too, since Apple ties each one to a single team.
 5. Plug in the iPhone, pick it as the run destination at the top, and press Run.
@@ -50,6 +52,6 @@ With a free Apple ID the app stops opening after 7 days; just press Run in Xcode
 
 ## Replays
 
-Replays record one input per 1/60 s tick, like the desktop game. Tilt is analog, so phone replay codes start with `NP1` and store throttle and steering in 13 steps each. Desktop `NT1` codes still play back here, exactly.
+Replays record one input per 1/60 s tick. Tilt is analog, so codes (they start with `NP1`) store throttle and steering in 13 steps each. The web version uses the same codes, so you can swap replays between the two. Older `NT1` codes from the web still play back exactly.
 
 See [`RELEASE_NOTES.md`](../RELEASE_NOTES.md) for what changed in each checkpoint.

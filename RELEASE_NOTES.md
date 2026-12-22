@@ -1,5 +1,14 @@
 # Release notes
 
+## One shared game (web and phone)
+Under-the-hood spring cleaning. The web and phone versions used to be two nearly identical copies of the game. Now there's one shared game, and each version only adds its own controls and layout. It should play exactly as before.
+
+- The game lives in `game/`, with the web bits in `web/` and the phone bits in `phone/`. Change something once and both versions get it.
+- Replay codes are now the same everywhere, so you can swap replays between web and phone. New codes start with `NP1`, and your old ones still work.
+- The web version brings its own copy of Three.js and the fonts, so it no longer loads anything from other sites.
+- Running the game on your own machine is now `npm install`, then `npm run web`. Double-clicking the page doesn't work anymore.
+- The website publishes itself whenever `main` changes.
+
 ## One repo for everything
 The iPhone version moved in! It used to live in its own repo, and now the web game and the phone game share this one. Nothing about how either one plays has changed.
 

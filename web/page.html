@@ -1,0 +1,34 @@
+<!-- The bits of the page only the web version has. scripts/build.mjs drops each part into its slot in game/page.html. -->
+
+<!-- part: head -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<!-- part: styles -->
+<link href="web/style.css" rel="stylesheet">
+
+<!-- part: touch -->
+<div id="touch"><div id="stick"><div id="knob"></div></div><button id="fireBtn">Fire</button></div>
+
+<!-- part: controls -->
+  <div class="card" id="scrControls" style="display:none">
+    <div class="cardHead"><h2>Controls</h2><button class="btnBack">Done</button></div>
+    <p class="howTag">Both sets of keys work at once, so you can drive with two hands.</p>
+    <div class="keys">
+      <div><kbd>↑</kbd><kbd>W</kbd> Forward</div>
+      <div><kbd>↓</kbd><kbd>S</kbd> Backward</div>
+      <div><kbd>Space</kbd><kbd>Shift</kbd> Fire</div>
+      <div><kbd>←</kbd><kbd>A</kbd> Turn left</div>
+      <div><kbd>→</kbd><kbd>D</kbd> Turn right</div>
+      <div><kbd>V</kbd> Cockpit view</div>
+      <div><kbd>P</kbd><kbd>Esc</kbd> Pause</div>
+      <div><kbd>M</kbd> Sound on/off</div>
+      <div><kbd>Enter</kbd> Play</div>
+    </div>
+    <p class="howNote">On a touch screen, drive with the stick on the left and tap Fire on the right.</p>
+  </div>
+
+<!-- part: stalled -->
+Check your connection and reload the page.
+
+<!-- part: main -->
+<script type="module" src="web/main.js"></script>

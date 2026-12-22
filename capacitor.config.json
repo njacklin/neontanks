@@ -1,7 +1,7 @@
 {
   "appId": "io.github.njacklin.neontanks",
   "appName": "Neon Tanks",
-  "webDir": "phone/www",
+  "webDir": "dist/phone",
   "backgroundColor": "#02030a",
   "ios": {
     "contentInset": "never",
