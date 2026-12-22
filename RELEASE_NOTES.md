@@ -1,5 +1,9 @@
 # Release notes
 
+## Tidier warps (web and phone)
+- Warp to level on the title screen now offers 5, 10, 15, 20 and 25, instead of that odd 1, 4, 7, 10, 13.
+- Level 5 is open from your very first game, if you're feeling brave. Starting level 5 opens 10, starting 10 opens 15, and so on. It doesn't matter whether you played your way there or warped.
+
 ## One shared game (web and phone)
 Under-the-hood spring cleaning. The web and phone versions used to be two nearly identical copies of the game. Now there's one shared game, and each version only adds its own controls and layout. It should play exactly as before.
 

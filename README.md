@@ -40,6 +40,7 @@ On touch screens there is an on-screen stick and a Fire button.
 - Your cannon runs on energy: tap fire for each shot and let it recharge in between. Power-up loot boxes: shield, speed boost, rapid fire (full-auto, so you can just hold fire) and cloak.
 - Levels get steadily harder: faster, sharper and more numerous hunters every level.
 - Warp tubes lie on the floor near a corner. Drive into the swirling mouth from the side to jump to the next multiple of 5 (levels 1 to 4 go to 5, 5 to 9 go to 10). A tube closes for the rest of the level once you lose a tank.
+- Want to skip ahead? Warp to level on the title screen starts you at 5, 10, 15, 20 or 25, up to 5 levels past the highest one you've started. Warping counts, so 5 opens 10, 10 opens 15 and so on.
 - Enemies: hunters (pink) keep their distance and shoot, lancers (orange) ram you, and wardens (red) are slow, tough and fire spreads.
 
 ## Seeds, saved levels and replays

@@ -77,7 +77,9 @@ export const CONFIG = {
     huntersBase: 2, huntersPerLevel: 0.8, huntersMax: 16,
     powerupsBase: 5, powerupsPerLevel: 0.7, powerupsLevelCap: 6,
     warpChance: 0.75,                      // chance a level has a warp tube
-    warpEvery: 5                           // warps go to the next multiple of this
+    warpEvery: 5,                          // warps go to the next multiple of this
+    startChoices: [5, 10, 15, 20, 25],     // the "Warp to level" buttons on the title screen
+    startAhead: 5                          // you can start at most this far past the highest level you've started, warps included
   },
   scoring: {
     core: 150,                             // per core, times the level

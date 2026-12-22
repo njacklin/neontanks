@@ -67,12 +67,13 @@ function toTitle() {
 }
 export function setTitleWarps() {
   const box = $('warpBtns'); box.innerHTML = '';
-  for (const n of [1, 4, 7, 10, 13]) {
-    const b = document.createElement('button'); b.className = 'ghost'; b.textContent = n; b.disabled = n > G.maxLevel;
-    b.title = n > G.maxLevel ? 'Reach level ' + n + ' to unlock' : 'Start at level ' + n;
+  const L = CONFIG.levels;
+  for (const n of L.startChoices) {
+    const need = n - L.startAhead, locked = need > Math.max(G.maxLevel, 1); // the first choice is always open
+    const b = document.createElement('button'); b.className = 'ghost'; b.textContent = n; b.disabled = locked;
+    b.title = locked ? 'Start level ' + need + ' to unlock' : 'Start at level ' + n;
     b.addEventListener('click', () => playFromTitle(n)); box.append(b);
   }
-  $('warpRow').style.display = G.maxLevel >= 4 ? '' : 'none';
 }
 // saved levels and replays live in this browser
 let saved = load('neontanks.saved', []); if (!Array.isArray(saved)) saved = [];
