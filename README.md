@@ -29,10 +29,10 @@ Both sets of keys work at once, so you can drive with two hands.
 | Turn right | Right arrow or D |
 | Fire | Space or either Shift |
 | Cockpit view | V |
-| Pause | P or Esc |
+| Pause | P or Esc (or the II button on a touch screen) |
 | Sound on/off | M |
 
-On touch screens there is an on-screen stick and a Fire button.
+On touch screens there is an on-screen stick, a Fire button and a little II button to pause.
 
 ## How it plays
 
@@ -46,6 +46,7 @@ On touch screens there is an on-screen stick and a Fire button.
 ## Seeds, saved levels and replays
 
 - Every arena is generated from a seed plus a difficulty setting (Easy, Normal, Hard, Brutal). Pick your own seed under Advanced Options on the title screen. The same seed, difficulty and level always build the same arena.
+- The pause screen has switches for the radar, the shield and energy bars, sound and the camera view, plus a look at the controls. Your picks stick between runs.
 - Save this level (pause screen or end screen) adds the level to a saved list on the title screen, kept in your browser.
 - Every run records its inputs once per fixed 1/60 s simulation tick. Watch it again, save it, or copy it as a replay code (`NP1|seed|difficulty|level|score|lives|inputs`) to paste back in later, also under Advanced Options. Codes work in the web and phone versions alike, and older `NT1` codes still play.
 
