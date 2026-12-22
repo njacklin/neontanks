@@ -1,5 +1,18 @@
 # Release notes
 
+## 0.3
+A big polish pass: cleaner lines, softer glow, roomier arenas and a simpler title screen.
+
+- Wall and block edges are thin, solid neon lines now. No more dashes, and no more flicker while you drive. Tanks, cores, loot boxes, debris, the arena rail and the far-off peaks all use the same new lines.
+- A much smoother glow around your tank and the bad guys. It used to break up into little squares; now it's a soft, round halo, and each tank casts a pool of its own light on the floor.
+- The 3D view is sharper, with smoothed edges and round stars. Really big windows ease off the sharpness a little so things stay smooth.
+- The barrier around the arena fades away softly as it goes up, and the little glow dots on top of the walls are gone.
+- Walls are properly solid. Up close, the camera could slip inside a wall and see right through it; now it slides in behind your tank instead.
+- Room to drive: in every arena style, any gap between blocks, or along the edge of the arena, is at least two tanks wide. No more openings that look inviting but aren't.
+- A much tidier title screen: the title, a big Play button, difficulty, and three buttons for everything else. How to Play covers the goal, loot boxes and enemies, Controls lists the keys, and Advanced Options holds the seed and replay codes. Done, Esc or Enter takes you back.
+- A long list of saved levels and replays scrolls in its own little box, so the title screen stays put.
+- Heads up: the roomier arenas mean seeds, saved levels and replays from before this version play out differently. Old replay codes still load and play, but the tank may wander off its original path.
+
 ## 0.2.6
 - All the tunable numbers now live together in the CONFIG section at the top of the game code: arena size, difficulty settings, how your tank drives, power-up strength and timing, enemy stats and how they sharpen up each level, cores and hunters per level, warp tubes and every source of points. Each one has a short note on what it does, so tweaking the feel of the game is a one-line change.
 - Nothing plays any differently. Every number kept its value, and a batch of test replays plays out exactly the same before and after, so your saved replays still work.

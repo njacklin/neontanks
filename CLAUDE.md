@@ -14,7 +14,7 @@ The repo is public as a portfolio project.
 
 ## Art direction
 
-- **Lots of color.** Neon greens, yellows, blues and pinks on a near-black night. Glow everywhere: bloom, light trails, glowing edges.
+- **Lots of color.** Neon greens, yellows, blues and pinks on a near-black night. Glow everywhere: soft halos, light trails, thin solid neon edges.
 - **The grid.** A Tron-like neon floor and fences under a dark fog (`#040818`), with a starfield and violet wireframe peaks on the horizon.
 - **Tanks.** Glowing diamond-wedge hover tanks. Each tank leaves a light trail in its own color.
 - **Loot boxes.** Art deco: a sunburst panel inside a stepped gold frame, with an insignia for each power-up and a little opening animation on pickup.
@@ -45,6 +45,7 @@ Pickups and enemies should stay readable by color alone, so give anything new it
 - The cannon is an energy weapon: semi-auto (one press per shot, short recharge in between), with no ammo to run out of. The HUD energy bar shows the charge.
 - Power-up loot boxes: shield, speed boost, rapid fire (full-auto: hold fire, and the energy bar goes into its striped boost zone past 100%) and cloak.
 - Each level is harder than the last: faster, more accurate hunters that fire more often, plus about one more hunter per level.
+- **The gap rule, for every arena style:** any gap between blocks, or between a block and the arena's edge, is at least `CONFIG.arena.minGap` (9 units, about two tanks wide). Blocks can touch or overlap, but never leave a squeeze. `openGaps` applies it to every layout `genObstacles` makes, so new styles get it for free.
 - Warp tubes jump to the next multiple of 5 (1 to 4 go to 5, 5 to 9 go to 10). A tube closes with gold bars, and goes grey on the radar, once you lose a tank on that level.
 - Enemies: hunters keep their distance and shoot, lancers ram you, wardens are slow, tough and fire spreads.
 - End of a run: the game slows, the camera circles your wreck, and a results card shows objectives, play time and a points breakdown, with Play again, Retry level and Save.
@@ -64,13 +65,18 @@ Both sets of keys work at once, for two-handed driving.
 
 Touch screens get an on-screen stick and a Fire button.
 
+The title screen keeps only Play and difficulty up front (plus warps and saved runs once you have some), and should fit without scrolling. How to Play, Controls and Advanced Options (seed, replay code) are their own pages.
+
 ## Code layout
 
 - Everything is in `index.html`: HTML and CSS for the HUD and menus, then one module script. Three.js 0.160.0 and fonts come from public CDNs.
 - Tunable numbers (speeds, timings, level ramps, points, trail and weapon settings) live in the `CONFIG` section at the top of the script. Put new ones there too rather than writing numbers inline. Changing a gameplay value changes how old replays play out.
 - Game rules run in a fixed-step simulation (1/60 s ticks) with seeded randomness, kept separate from rendering. That separation is what makes replays exact, so don't let rendering or `Math.random()` leak into game logic.
 - Arenas are built from a seed plus a difficulty (Easy, Normal, Hard, Brutal). Same seed, difficulty and level always give the same arena.
-- Replays record inputs once per tick. Replay codes look like `NT1|seed|difficulty|level|score|lives|inputs`; keep old codes working when the format changes.
+- Neon edges are camera-facing strips (`neonGeometry`, `neonMaterial`, `neonLines`), not Three.js lines, which come out dashed and shimmery. The line shader steps each line 0.5% closer to the eye so it wins over its own faces. Don't use `polygonOffset` on walls: at shallow angles it lets things behind them show through.
+- Walls must always hide what's behind them. They're only drawn from the outside, so `updateCamera` keeps the camera out of blocks (`camRoom`).
+- The `view` object draws the scene with MSAA and makes the glow itself, in place of `EffectComposer` and `UnrealBloomPass`. Sharpness and glow strength live in `CONFIG.graphics`.
+- Replays record inputs once per tick. Replay codes look like `NT1|seed|difficulty|level|score|lives|inputs`; breaking changes to the rules may abandon old replays, but let them degrade gracefully (play on and end normally, or show a friendly message) rather than break.
 - Saved levels and replays live in the browser's local storage. Data from the earlier name (Shardline) carries over.
 - To run locally: open `index.html`, or `npx serve .`
 
