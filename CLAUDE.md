@@ -68,6 +68,8 @@ Touch screens get an on-screen stick and a Fire button.
 
 The title screen keeps only Play and difficulty up front (plus saved runs once you have some), and should fit without scrolling. The web version adds the Warp to level buttons; the phone leaves them out to keep its first screen super clean. How to Play, Controls and Advanced Options (seed, replay code) are their own pages.
 
+The pause screen has the same switches in both versions (radar, shield and energy bars, sound, view) from `game/options.js`. Each version adds its own extras: a Controls button on the web, tilt setup and haptics on the phone.
+
 ## Repo layout
 
 - `game/`: the shared game: rules, arenas, tanks, visuals, sound, menus, plus Three.js and the fonts. Almost every change goes here, and both versions get it.
@@ -82,7 +84,7 @@ The title screen keeps only Play and difficulty up front (plus saved runs once y
 ## Code layout
 
 - `game/main.js` runs the loop and exports `startGame(controls)`. `web/main.js` and `phone/main.js` each call it with their own controls. The full list of what a version can plug in is in `game/platform.js`; the shared game never checks which version it's in.
-- The rest of `game/` is one file per topic: `config`, `state` (`G` for the game, `P` for the player), `arena`, `enemies`, `player`, `shots`, `collisions`, `items`, `warp`, `flow` (levels and runs), `menus`, `hud`, `camera`, `replays`, `sound`, and the drawing files `stage`, `neon`, `view`, `world`, `tanks`, `tether`, `effects`, `flourishes`.
+- The rest of `game/` is one file per topic: `config`, `state` (`G` for the game, `P` for the player), `arena`, `enemies`, `player`, `shots`, `collisions`, `items`, `warp`, `flow` (levels and runs), `menus`, `options` (the pause screen switches), `hud`, `camera`, `replays`, `sound`, and the drawing files `stage`, `neon`, `view`, `world`, `tanks`, `tether`, `effects`, `flourishes`.
 - Files import each other freely, sometimes in circles. That's fine inside functions, but code that runs as a file loads should only lean on `config`, `core`, `state` and the drawing files.
 - The page is `game/page.html` with named slots, filled from `web/page.html` or `phone/page.html`. Styles are `game/style.css`, then the version's own `style.css` on top.
 - Three.js 0.160.0 and the fonts are bundled in `game/`, so nothing loads from other sites.

@@ -24,8 +24,6 @@
 .phone .tiltHow div{padding:4px 10px}
 .phone #fx{min-height:0}
 .phone #msg{top:22%}
-body.noRadar #radarBox{display:none}
-body.noBars #bl{display:none}
 /* fire zones: tap or hold anywhere along the left or right side of the screen */
 #touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:2}
 #touch.on{display:block}
@@ -50,10 +48,6 @@ body.noGuide #tiltG{display:none}
 .tiltHow{display:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0 6px;text-align:left}
 .tiltHow div{background:rgba(4,14,26,.6);border:1px solid rgba(70,242,255,.2);border-radius:8px;padding:6px 10px;font-weight:600;color:var(--dim);font-size:14px}
 .tiltHow b{color:var(--ink)}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px;max-width:620px;margin:6px auto 10px;text-align:left}
-.opt{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(4,14,26,.6);border:1px solid rgba(70,242,255,.2);border-radius:8px;padding:2px 4px 2px 12px;font-weight:600;color:var(--dim)}
-.opt button{min-height:40px;min-width:92px;padding:0 10px;margin:0;font-size:15px}
-.opt button[aria-pressed="false"]{background:transparent;color:var(--dim);border:1px solid rgba(127,168,184,.4);box-shadow:none}
 /* on a phone the title card fills the screen, so Play lands in the middle and the menu sits at the bottom */
 .phone #scrTitle{min-height:calc(100dvh - 24px)}
 .phone #scrTitle h1{margin:4px 0 0}

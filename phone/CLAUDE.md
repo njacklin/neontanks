@@ -18,7 +18,7 @@ Same as the desktop game: **very simple gameplay, set apart by small, thoughtful
 ## Code layout
 
 - The game itself is in `game/`, shared with the web version. The main `CLAUDE.md` covers it, including the neon lines, walls, glow and the gap rule. This folder only holds what's special to the phone, so a gameplay change never goes here.
-- `controls.js` has the fire zones, tilt, haptics, the pause screen options and the tilt setup page. The object it exports at the bottom is what the shared game calls (see `game/platform.js`).
+- `controls.js` has the fire zones, tilt, haptics, the phone's extra pause screen options (the shared ones are in `game/options.js`) and the tilt setup page. The object it exports at the bottom is what the shared game calls (see `game/platform.js`).
 - `config.js` adds `CONFIG.tilt` and `CONFIG.touch`. `page.html` holds the phone's parts of the page and `style.css` its layout. Layout rules start with `.phone`, which is only on for touch screens and the app.
 - Tilt gives partial throttle: the tank eases off once it passes the asked-for share of top speed. Full tilt drives exactly like a key held down.
 - Haptics go through `@capacitor/haptics` via `window.Capacitor.Plugins.Haptics`, and do nothing in a browser.

@@ -1,8 +1,8 @@
-import { save } from './core.js';
 import { unpackIn } from './replays.js';
 import { SFX } from './sound.js';
 import { G } from './state.js';
 import { newGame } from './flow.js';
+import { refreshOptions, toggleView } from './options.js';
 import { closePage, pause, resume, playFromTitle } from './menus.js';
 
 // ---------- input ----------
@@ -19,8 +19,8 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Escape' && G.page) { closePage(); return; }
   if ((e.code === 'KeyP' || e.code === 'Escape') && G.mode === 'play') pause();
   else if ((e.code === 'KeyP' || e.code === 'Escape') && G.mode === 'paused') resume();
-  else if (e.code === 'KeyM') SFX.setMuted(!SFX.muted);
-  else if (e.code === 'KeyV') { G.cockpit = !G.cockpit; save('neontanks.cockpit', G.cockpit); }
+  else if (e.code === 'KeyM') { SFX.setMuted(!SFX.muted); refreshOptions(); }
+  else if (e.code === 'KeyV') { toggleView(); refreshOptions(); }
   else if (e.code === 'Enter' && G.mode === 'title' && !G.page && !onButton(e)) playFromTitle(1);
   else if (e.code === 'Enter' && G.mode === 'over' && !onButton(e)) newGame(1, { seed: G.seed, diff: G.diff });
 });

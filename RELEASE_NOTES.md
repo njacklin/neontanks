@@ -1,5 +1,10 @@
 # Release notes
 
+## More on the pause screen (web)
+- The web version's pause screen now has the same handy switches as the phone: radar, shield and energy bars, sound, and chase or cockpit view. Radar, bars, sound and view all stick between runs.
+- Forgot a key mid-game? There's a Controls button right there too, and Done takes you back to your paused game.
+- M and V still work while you're paused, and the switches keep up.
+
 ## Snail trails and a helping hand (web and phone)
 - Trails now show where a tank has really been. They used to stretch from the tank to some random-looking spot on the map, because on most screens the game never got around to laying down new trail. Now it's a proper snail trail: a glowing ribbon on the floor that follows your path and fades away behind you.
 - Enemy trails fade much more slowly than yours, so you can spot where a hunter has been and follow it home. They stay smooth and solid from right across the arena, and finish fading even after the tank is gone.

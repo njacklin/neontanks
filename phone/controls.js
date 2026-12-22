@@ -5,13 +5,14 @@ import { SFX } from '../game/sound.js';
 import { keys } from '../game/input.js';
 import { G, P } from '../game/state.js';
 import { pause, openPage } from '../game/menus.js';
+import { applyPanels, drawOptions, toggleRow } from '../game/options.js';
 
 // ---------- phone controls ----------
 const PHONE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 if (PHONE) { document.documentElement.classList.add('phone'); $('touch').classList.add('on'); }
 const OPT = Object.assign({ radar: true, bars: true, guide: true, flipFwd: false, flipSteer: false, haptics: true, speedSteer: CONFIG.tilt.speedSteer, grab: false, neutral: CONFIG.tilt.neutral, pitchRange: CONFIG.tilt.pitchRange, rollRange: CONFIG.tilt.rollRange }, load('neontanks.phoneOpts', {}));
 const saveOpts = () => { save('neontanks.phoneOpts', OPT); applyOpts(); };
-function applyOpts() { document.body.classList.toggle('noRadar', !OPT.radar); document.body.classList.toggle('noBars', !OPT.bars); document.body.classList.toggle('noGuide', !OPT.guide); }
+function applyOpts() { applyPanels(OPT); document.body.classList.toggle('noGuide', !OPT.guide); }
 applyOpts();
 
 // fire zones: every finger on a side zone holds fire, and each new finger is a fresh press
@@ -113,23 +114,14 @@ function buzz(kind) {
 }
 
 // ---------- pause screen options ----------
-// pause screen options; they stick between runs
+// the shared rows, plus tilt and haptics; they stick between runs
 function renderOpts() {
-  const box = $('opts'); box.innerHTML = '';
-  const add = (label, text, on, act) => {
-    const row = document.createElement('div'); row.className = 'opt';
-    const sp = document.createElement('span'); sp.textContent = label;
-    const b = document.createElement('button'); b.textContent = text; b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.addEventListener('click', () => { act(); renderOpts(); }); row.append(sp, b); box.append(row);
-  };
-  const tog = (label, k) => add(label, OPT[k] ? 'On' : 'Off', OPT[k], () => { OPT[k] = !OPT[k]; saveOpts(); });
-  tog('Radar', 'radar'); tog('Shield and energy bars', 'bars');
+  const extra = [];
   if (TILT.have || PHONE) {
-    add('Controls and tilt', 'Adjust', true, () => openPage('scrControls', null, 'scrPause'));
-    if (window.Capacitor) tog('Haptics', 'haptics');
+    extra.push({ label: 'Controls and tilt', text: () => 'Adjust', act: () => openPage('scrControls', null, 'scrPause') });
+    if (window.Capacitor) extra.push(toggleRow('Haptics', OPT, 'haptics', saveOpts));
   }
-  add('Sound', SFX.muted ? 'Off' : 'On', !SFX.muted, () => SFX.setMuted(!SFX.muted));
-  add('View', G.cockpit ? 'Cockpit' : 'Chase', true, () => { G.cockpit = !G.cockpit; save('neontanks.cockpit', G.cockpit); });
+  drawOptions(OPT, saveOpts, extra);
 }
 // ---------- tilt setup screen ----------
 // A live side view of the phone shows the neutral hold (green), the forward zone (cyan) and the
