@@ -52,10 +52,10 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-weight:600;color:var(--dim);background:rgba(4,14,26,.6);padding:6px 14px;border-radius:20px;transition:opacity 1s;white-space:nowrap}
 #vig{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px 40px rgba(255,40,120,.0);transition:box-shadow .25s}
 #warpfx{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#000 0 8%,transparent 30%),conic-gradient(from 0deg at 50% 50%,#ff4fd8,#ffe14a,#39ff88,#3ab8ff,#b08cff,#ff4fd8);mix-blend-mode:screen;transition:opacity .4s}
-#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at center,rgba(2,6,16,.35),rgba(2,3,10,.82));overflow:auto}
+#ov{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:16px;background:radial-gradient(ellipse at center,rgba(2,6,16,.35),rgba(2,3,10,.82));overflow:auto}
 #ov.hide{display:none}
-.card{max-width:640px;width:100%;text-align:center}
-h1{font:clamp(44px,10vw,92px)/1 Audiowide,sans-serif;margin:0;color:#dffcff;text-shadow:0 0 14px var(--cy),0 0 40px rgba(70,242,255,.6)}
+.card{max-width:640px;width:100%;text-align:center;margin:auto}
+h1{font:clamp(36px,min(11vw,14vh),92px)/1 Audiowide,sans-serif;margin:0;white-space:nowrap;color:#dffcff;text-shadow:0 0 14px var(--cy),0 0 40px rgba(70,242,255,.6)}
 h2{font:clamp(26px,5vw,40px)/1.1 Audiowide,sans-serif;margin:0 0 6px;color:#dffcff;text-shadow:0 0 14px var(--cy)}
 .tag{font-size:19px;color:var(--dim);margin:10px 0 22px;font-weight:600}
 button{font:700 17px Rajdhani,sans-serif;color:#02121a;background:var(--cy);border:0;border-radius:10px;min-height:46px;padding:0 22px;cursor:pointer;box-shadow:0 0 18px rgba(70,242,255,.55);margin:4px}
@@ -67,8 +67,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 kbd{display:inline-block;font:700 13px Rajdhani,sans-serif;color:var(--ink);border:1px solid rgba(230,251,255,.4);border-bottom-width:2px;border-radius:5px;padding:0 6px;margin-right:3px;min-width:20px;text-align:center}
 .warp{margin-top:16px;color:var(--dim);font-weight:600}
 .warp button{min-width:64px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:14px;font-weight:600;font-size:14px;color:var(--dim)}
-.legend i{display:inline-block;width:10px;height:10px;transform:rotate(45deg);margin-right:6px;box-shadow:0 0 8px currentColor;background:currentColor}
 #stats{font-size:14px;font-weight:600;color:var(--dim);margin:8px auto 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:560px}
 #stats div{background:rgba(4,14,26,.6);border:1px solid rgba(70,242,255,.22);border-radius:8px;padding:4px 8px}
 #stats b{display:block;font:17px Audiowide,sans-serif}
@@ -99,6 +97,51 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .srow button{min-height:40px;padding:0 12px;margin:0}
 .err{min-height:22px;color:var(--gold);font-weight:600;margin-top:6px}
 #replayBox{margin-top:8px}#replayBox summary{cursor:pointer;min-height:32px}
+/* title screen: the essentials up front, everything else one tap away */
+/* title at the top, a big Play in the middle with difficulty just under it, the other doors along the bottom */
+#scrTitle{display:flex;flex-direction:column;align-items:center}
+#scrTitle h1{margin-bottom:10px}
+.tCenter{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 0}
+.tDiff{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--dim)}
+.tDiff select{min-height:40px}
+button.tPlay{min-width:min(320px,70vw);min-height:78px;padding:0 40px;margin:0;border-radius:16px;font:32px Audiowide,sans-serif;letter-spacing:3px;box-shadow:0 0 22px rgba(70,242,255,.65),0 0 60px rgba(70,242,255,.3);animation:playGlow 2.6s ease-in-out infinite}
+@keyframes playGlow{50%{box-shadow:0 0 30px rgba(70,242,255,.85),0 0 90px rgba(70,242,255,.45)}}
+@media(prefers-reduced-motion:reduce){button.tPlay{animation:none}}
+.tCenter .warp,.tCenter #btnCont{margin:0}
+.tMenu{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;margin-top:6px}
+.tMenu button{margin:0;min-width:150px}
+/* the title card fills the window (up to a point), so Play lands in the middle and the menu sits at the bottom */
+#scrTitle{max-width:760px;min-height:min(calc(100dvh - 32px),680px)}
+@media(max-height:700px){#scrTitle h1{margin-bottom:0}.tCenter{gap:8px;padding:8px 0}button.tPlay{min-height:60px}.sh{margin-top:4px}.saved{margin:6px auto 0}}
+@media(max-height:480px){button.tPlay{min-height:52px;font-size:26px}.tCenter{gap:6px;padding:4px 0}}
+/* dim the arena behind the reading pages, and keep the touch controls out from under the menus */
+#ov.page{background:rgba(2,3,10,.74)}
+body:has(#ov:not(.hide)) #touch{display:none}
+/* a long list of saved runs scrolls in its own box, so the title screen stays put */
+.saved{width:100%}
+#savedList{max-height:min(150px,22dvh);overflow:auto}
+/* how to play */
+.card#scrHow{max-width:900px}
+.howTag{color:var(--dim);font-weight:600;margin:2px 0 10px}
+.howGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:left;margin-bottom:10px}
+.howBox{background:rgba(4,14,26,.6);border:1px solid rgba(70,242,255,.22);border-radius:10px;padding:8px 12px}
+.howBox .sh{margin:0 0 6px;font:15px Audiowide,sans-serif;color:var(--gold);text-shadow:0 0 10px rgba(255,212,71,.4)}
+.howSteps,.howList{list-style:none;margin:0;padding:0;font-weight:600;color:var(--dim);font-size:15px;line-height:1.35}
+.howSteps li,.howList li{display:flex;align-items:center;gap:9px;margin:5px 0}
+.howSteps{counter-reset:st}
+.howSteps li::before{counter-increment:st;content:counter(st);font:12px Audiowide,sans-serif;color:var(--ink);order:-2;min-width:10px}
+.howBox b{color:var(--ink)}
+.gem{flex:none;display:inline-block;width:11px;height:11px;transform:rotate(45deg);background:currentColor;box-shadow:0 0 9px currentColor;order:-1}
+.gem.ring{background:transparent;border:2px solid currentColor;border-radius:50%;transform:none}
+.gem.tube{width:12px;height:12px;border-radius:50%;transform:none;background:conic-gradient(#ff4fd8,#ffe14a,#39ff88,#3ab8ff,#b08cff,#ff4fd8);box-shadow:0 0 9px #ff4fd8;margin-right:6px;vertical-align:-1px}
+.howNote{font-size:13px;font-weight:600;color:var(--dim);margin:8px 0 0}
+@media(max-width:700px){.howGrid{grid-template-columns:1fr}}
+.cardHead{position:relative;width:100%;padding:0 110px}
+.cardHead button{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;min-width:96px}
+/* controls */
+.card#scrKeys{max-width:680px}
+#scrKeys .keys{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 10px}
+@media(max-width:600px){#scrKeys .keys{grid-template-columns:1fr 1fr}.cardHead{padding:0 84px}.cardHead button{min-width:76px;padding:0 12px}.tMenu button{min-width:130px}}
 #touch{position:fixed;inset:0;pointer-events:none;display:none}
 #touch.on{display:block}
 #stick{position:absolute;left:24px;bottom:110px;width:130px;height:130px;border-radius:50%;border:2px solid rgba(70,242,255,.35);background:rgba(4,14,26,.35);pointer-events:auto}
@@ -144,36 +187,79 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 <div id="ov">
   <div class="card" id="scrTitle">
     <h1>NEON TANKS</h1>
-    <p class="tag">Pilot a diamond-wedge hover tank. Grab every energy core, then reach the gate before the hunters take you down.</p>
+    <div class="tCenter">
+      <button id="btnPlay" class="tPlay">Play</button>
+      <label class="tDiff">Difficulty <select id="diffIn"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option><option value="3">Brutal</option></select></label>
+      <button id="btnCont" class="ghost" style="display:none"></button>
+      <div class="warp" id="warpRow">Warp to level
+        <span id="warpBtns"></span>
+      </div>
+    </div>
+    <div class="tMenu">
+      <button id="btnHow" class="ghost">How to Play</button>
+      <button id="btnKeys" class="ghost">Controls</button>
+      <button id="btnAdv" class="ghost">Advanced Options</button>
+    </div>
+    <div id="savedBox" class="saved" style="display:none"><div class="sh">Saved levels and replays</div><div id="savedList"></div></div>
+  </div>
+  <div class="card" id="scrHow" style="display:none">
+    <div class="cardHead"><h2>How to Play</h2><button class="btnBack">Done</button></div>
+    <p class="howTag">Pilot a diamond-wedge hover tank. Grab every energy core, then reach the gate before the hunters take you down.</p>
+    <div class="howGrid">
+      <div class="howBox">
+        <div class="sh">The goal</div>
+        <ol class="howSteps">
+          <li><span class="gem" style="color:var(--cy)"></span><span>Grab every <b>energy core</b></span></li>
+          <li><span class="gem ring" style="color:#bffcff"></span><span>A <b>gate</b> opens in the middle</span></li>
+          <li><span class="gem" style="color:#ffe14a"></span><span>Drive into it to clear the level</span></li>
+        </ol>
+        <p class="howNote"><span class="gem tube"></span><b>Warp tubes</b> are shortcuts to later levels.</p>
+      </div>
+      <div class="howBox">
+        <div class="sh">Loot boxes</div>
+        <ul class="howList">
+          <li><span class="gem" style="color:var(--grn)"></span><span><b>Shield</b> tops you back up</span></li>
+          <li><span class="gem" style="color:#3ab8ff"></span><span><b>Speed</b> boost</span></li>
+          <li><span class="gem" style="color:#ffe14a"></span><span><b>Rapid fire</b>: hold fire for full-auto</span></li>
+          <li><span class="gem" style="color:#ff6bd8"></span><span><b>Cloak</b>: hunters lose sight of you</span></li>
+        </ul>
+      </div>
+      <div class="howBox">
+        <div class="sh">Watch out for</div>
+        <ul class="howList">
+          <li><span class="gem" style="color:#ff3fd8"></span><span><b>Hunters</b> keep their distance and shoot</span></li>
+          <li><span class="gem" style="color:#ff8a2a"></span><span><b>Lancers</b> try to ram you</span></li>
+          <li><span class="gem" style="color:#ff3355"></span><span><b>Wardens</b> are slow, tough and fire spreads</span></li>
+        </ul>
+        <p class="howNote">Your cannon recharges for a moment after every shot. Tap a hair early and it fires the instant it's ready.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="scrAdv" style="display:none">
+    <div class="cardHead"><h2>Advanced Options</h2><button class="btnBack">Done</button></div>
+    <p class="howTag">Every arena is built from a seed. Share one with a friend and you'll both get the same levels.</p>
     <div class="setup">
       <label>Seed <input id="seedIn" maxlength="12" autocomplete="off" spellcheck="false"></label>
       <button id="btnDice" class="ghost">New seed</button>
-      <label>Difficulty <select id="diffIn"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option><option value="3">Brutal</option></select></label>
     </div>
-    <button id="btnPlay">Play against AI</button>
-    <button id="btnCont" class="ghost" style="display:none"></button>
-    <div class="warp" id="warpRow">Warp to level
-      <span id="warpBtns"></span>
-    </div>
-    <div id="savedBox" class="saved" style="display:none"><div class="sh">Saved levels and replays</div><div id="savedList"></div></div>
     <div class="setup"><label>Replay code <input id="codeIn" placeholder="Paste a replay code" autocomplete="off" spellcheck="false"></label><button id="btnWatch" class="ghost">Watch</button></div>
     <div id="codeErr" class="err"></div>
+  </div>
+  <div class="card" id="scrKeys" style="display:none">
+    <div class="cardHead"><h2>Controls</h2><button class="btnBack">Done</button></div>
+    <p class="howTag">Both sets of keys work at once, so you can drive with two hands.</p>
     <div class="keys">
       <div><kbd>↑</kbd><kbd>W</kbd> Forward</div>
       <div><kbd>↓</kbd><kbd>S</kbd> Backward</div>
+      <div><kbd>Space</kbd><kbd>Shift</kbd> Fire</div>
       <div><kbd>←</kbd><kbd>A</kbd> Turn left</div>
       <div><kbd>→</kbd><kbd>D</kbd> Turn right</div>
-      <div><kbd>Space</kbd><kbd>Shift</kbd> Fire</div>
-      <div><kbd>V</kbd> Cockpit view · <kbd>P</kbd> Pause · <kbd>M</kbd> Sound</div>
+      <div><kbd>V</kbd> Cockpit view</div>
+      <div><kbd>P</kbd><kbd>Esc</kbd> Pause</div>
+      <div><kbd>M</kbd> Sound on/off</div>
+      <div><kbd>Enter</kbd> Play</div>
     </div>
-    <div class="legend">
-      <span style="color:var(--cy)"><i></i>Energy core: grab them all to open the gate</span>
-      <span style="color:var(--grn)"><i></i>Shield</span>
-      <span style="color:#3ab8ff"><i></i>Speed</span>
-      <span style="color:#ffe14a"><i></i>Rapid fire: hold fire for full-auto</span>
-      <span style="color:#ff6bd8"><i></i>Cloak</span>
-      <span style="color:#ff4fd8"><i></i>Warp tube: drive into its mouth to jump ahead</span>
-    </div>
+    <p class="howNote">On a touch screen, drive with the stick on the left and tap Fire on the right.</p>
   </div>
   <div class="card" id="scrPause" style="display:none">
     <h2>Paused</h2>
@@ -207,10 +293,7 @@ setTimeout(()=>{if(!window.__shardlineReady){const l=document.getElementById('lo
 </script>
 <script type="module">
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 {
 const $ = id => document.getElementById(id);
@@ -220,9 +303,18 @@ const $ = id => document.getElementById(id);
 // Times are in seconds, distances in world units (the arena floor runs from -210 to 210).
 // The game rules read these every tick, so changing one changes how old replays play out.
 const CONFIG = {
+  // looks only, never touches the game rules
+  graphics: {
+    pixelRatio: 2,                         // sharpest the 3D view gets, per screen point; lower is faster
+    maxPixels: 8.3e6,                      // about a 4K screen's worth; bigger windows ease off the sharpness to stay smooth
+    samples: 4,                            // edge smoothing (MSAA); 0 turns it off
+    glow: 0.5,                             // how strongly bright things glow
+    glowFrom: [0.3, 0.6]                   // brightness where the glow starts, and where it's in full
+  },
   arena: {
     size: 210,                             // half-width of the square arena
-    hover: 1.7                             // how high tanks float above the grid
+    hover: 1.7,                            // how high tanks float above the grid
+    minGap: 9                              // smallest gap in any layout, about two tanks wide (a tank is 4.4)
   },
   // difficulty settings: multipliers on the hunters and the arena
   // en: hunter count, dmg: hunter damage, spd: hunter speed, acc: aim wobble (lower is sharper),
@@ -366,15 +458,20 @@ const save = (k, v) => { try { store && store.setItem(k, JSON.stringify(v)); } c
 // ---------- renderer ----------
 const canvas = $('c');
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
 catch (err) {
   window.__shardlineReady = true;
   const l = document.getElementById('load');
   if (l) l.textContent = 'This browser could not start 3D graphics (WebGL). Try another browser, or turn on hardware acceleration in its settings.';
   throw err;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-renderer.setSize(window.innerWidth, window.innerHeight);
+function fitRenderer() {
+  const w = window.innerWidth, h = window.innerHeight, C = CONFIG.graphics;
+  const roomy = Math.max(1, Math.sqrt(C.maxPixels / (w * h)));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, C.pixelRatio, roomy));
+  renderer.setSize(w, h);
+}
+fitRenderer();
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
@@ -383,18 +480,142 @@ scene.fog = new THREE.FogExp2(0x040818, 0.0042);
 const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 2500);
 camera.position.set(0, 40, 120);
 
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth / 2, window.innerHeight / 2), 0.8, 0.5, 0.42);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
+// ---------- neon lines ----------
+// Browsers only draw plain 1-pixel lines, which break up into dashes and shimmer. Each neon line is
+// instead a thin strip that always faces the camera, with soft edges and round ends. Its width follows
+// distance but stays between a thin minimum and maximum, in screen points.
+const LINE_RES = { value: new THREE.Vector2(1, 1) }, LINE_DPR = { value: 1 };
+function neonGeometry(edges) {
+  const src = edges.attributes.position, n = src.count / 2, pos = [], other = [], end = [], idx = [];
+  for (let i = 0; i < n; i++) {
+    const a = [src.getX(i * 2), src.getY(i * 2), src.getZ(i * 2)], b = [src.getX(i * 2 + 1), src.getY(i * 2 + 1), src.getZ(i * 2 + 1)], o = i * 4;
+    pos.push(...a, ...a, ...b, ...b); other.push(...b, ...b, ...a, ...a); end.push(0, -1, 0, 1, 1, -1, 1, 1);
+    idx.push(o, o + 1, o + 2, o + 2, o + 1, o + 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('other', new THREE.Float32BufferAttribute(other, 3));
+  g.setAttribute('end', new THREE.Float32BufferAttribute(end, 2));      // x: which end, y: which side
+  g.setIndex(idx); return g;
+}
+function neonMaterial(color, { width = 0.04, min = 0.9, max = 1.25, opacity = 1, fog = true } = {}) {
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uOpacity: { value: opacity }, uRes: LINE_RES, uDpr: LINE_DPR, uWidth: { value: new THREE.Vector3(width, min, max) }, uFog: { value: fog ? scene.fog.density : 0 } },
+    vertexShader: `
+      attribute vec3 other; attribute vec2 end; uniform vec2 uRes; uniform float uDpr; uniform vec3 uWidth;
+      varying vec4 vLine; varying float vHalf; varying float vDist;
+      // t: the part of the line kept so far; da, db: how far inside an edge of the view each end is
+      vec2 trim(vec2 t, float da, float db){
+        if(da<0.0&&db<0.0) return vec2(1.0,0.0);
+        if(da<0.0) t.x=max(t.x,da/(da-db)); else if(db<0.0) t.y=min(t.y,da/(da-db));
+        return t; }
+      void main(){
+        // trim to just outside the view, so long lines running past the camera stay precise
+        vec4 a=projectionMatrix*modelViewMatrix*vec4(position,1.0), b=projectionMatrix*modelViewMatrix*vec4(other,1.0);
+        vec2 t=vec2(0.0,1.0);
+        t=trim(t,a.w-0.12,b.w-0.12);
+        t=trim(t,1.2*a.w-a.x,1.2*b.w-b.x); t=trim(t,1.2*a.w+a.x,1.2*b.w+b.x);
+        t=trim(t,1.2*a.w-a.y,1.2*b.w-b.y); t=trim(t,1.2*a.w+a.y,1.2*b.w+b.y);
+        if(t.x>=t.y){ gl_Position=vec4(2.0,2.0,2.0,1.0); vLine=vec4(1.0); vHalf=0.0; vDist=0.0; return; }
+        vec4 ca=mix(a,b,t.x), cb=mix(a,b,t.y);
+        vDist=ca.w;
+        vec2 pa=ca.xy/ca.w*uRes*0.5, pb=cb.xy/cb.w*uRes*0.5, d=pb-pa;
+        float len=length(d); d=len>1e-4?d/len:vec2(1.0,0.0);
+        float halfW=0.5*clamp(uWidth.x*projectionMatrix[1][1]*uRes.y*0.5/ca.w,uWidth.y*uDpr,uWidth.z*uDpr), pad=halfW+1.0;
+        // the far end sees the line the other way round, so its side flips to match
+        float side=end.x>0.5?-end.y:end.y;
+        ca.xy+=(-d+vec2(-d.y,d.x)*side)*pad/(uRes*0.5)*ca.w;
+        // step 0.5% closer to the eye, so an edge always wins over the faces it belongs to
+        float z=ca.w*0.995;
+        ca.z=(-projectionMatrix[2][2]*z+projectionMatrix[3][2])/z*ca.w;
+        gl_Position=ca;
+        // carried times w, so the pixel shader gets plain screen distances back
+        vLine=vec4(end.x>0.5?len+pad:-pad, end.y*pad, len, 1.0)*ca.w; vHalf=halfW*ca.w;
+      }`,
+    fragmentShader: `
+      uniform vec3 uColor; uniform float uOpacity, uFog; varying vec4 vLine; varying float vHalf; varying float vDist;
+      void main(){
+        vec3 l=vLine.xyz/vLine.w;
+        float d=length(vec2(max(max(-l.x,l.x-l.z),0.0),l.y)), a=clamp(vHalf/vLine.w+0.5-d,0.0,1.0);
+        float f=uFog*vDist;
+        gl_FragColor=vec4(uColor*a*uOpacity*exp(-f*f),a*uOpacity);
+      }`
+  });
+  // keep the usual color and opacity handles
+  Object.defineProperty(m, 'color', { get: () => m.uniforms.uColor.value });
+  Object.defineProperty(m, 'opacity', { get: () => m.uniforms.uOpacity.value, set: v => { m.uniforms.uOpacity.value = v; } });
+  return m;
+}
+// drawn after the solid shapes, so a tank body never paints over its own edges
+const neonLines = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.renderOrder = 1; return m; };
+// The scene is drawn into a smoothed HDR image, then the glow is made by shrinking the bright parts
+// step by step and blending them back up with a soft filter, so halos stay round at every size.
+const view = (() => {
+  const LEVELS = 6, half = { type: THREE.HalfFloatType, depthBuffer: false };
+  const sceneRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: CONFIG.graphics.samples });
+  const down = [], up = [];
+  for (let i = 0; i < LEVELS; i++) { down.push(new THREE.WebGLRenderTarget(1, 1, half)); if (i < LEVELS - 1) up.push(new THREE.WebGLRenderTarget(1, 1, half)); }
+  const pass = (uniforms, fragmentShader) => new THREE.ShaderMaterial({
+    uniforms, fragmentShader, depthTest: false, depthWrite: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }'
+  });
+  const tent = `vec3 tent(sampler2D t, vec2 uv, vec2 p){
+    vec3 c=texture2D(t,uv).rgb*4.0;
+    c+=(texture2D(t,uv+vec2(p.x,0.0)).rgb+texture2D(t,uv-vec2(p.x,0.0)).rgb+texture2D(t,uv+vec2(0.0,p.y)).rgb+texture2D(t,uv-vec2(0.0,p.y)).rgb)*2.0;
+    c+=texture2D(t,uv+p).rgb+texture2D(t,uv-p).rgb+texture2D(t,uv+vec2(p.x,-p.y)).rgb+texture2D(t,uv+vec2(-p.x,p.y)).rgb;
+    return c/16.0; }`;
+  const downMat = pass({ tMap: { value: null }, uPx: { value: new THREE.Vector2() }, uFrom: { value: new THREE.Vector2(...CONFIG.graphics.glowFrom) }, uFirst: { value: 0 } }, `
+    varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uPx, uFrom; uniform float uFirst;
+    vec3 s(float x, float y){
+      vec3 c=texture2D(tMap,vUv+vec2(x,y)*uPx).rgb;
+      if(uFirst>0.5){ c=min(c,vec3(12.0)); c*=smoothstep(uFrom.x,uFrom.y,dot(c,vec3(0.299,0.587,0.114))); }
+      return c; }
+    void main(){
+      vec3 c=s(0.0,0.0)*0.125;
+      c+=(s(-1.0,-1.0)+s(1.0,-1.0)+s(-1.0,1.0)+s(1.0,1.0))*0.125;
+      c+=(s(-2.0,0.0)+s(2.0,0.0)+s(0.0,-2.0)+s(0.0,2.0))*0.0625;
+      c+=(s(-2.0,-2.0)+s(2.0,-2.0)+s(-2.0,2.0)+s(2.0,2.0))*0.03125;
+      gl_FragColor=vec4(c,1.0); }`);
+  const upMat = pass({ tMap: { value: null }, tWide: { value: null }, uPx: { value: new THREE.Vector2() } }, `
+    varying vec2 vUv; uniform sampler2D tMap, tWide; uniform vec2 uPx; ${tent}
+    void main(){ gl_FragColor=vec4(texture2D(tMap,vUv).rgb+tent(tWide,vUv,uPx),1.0); }`);
+  // the last step adds a pinch of noise, finer than one color step, so soft glows fade without visible bands
+  const outMat = pass({ tMap: { value: null }, tWide: { value: null }, uPx: { value: new THREE.Vector2() }, uGlow: { value: CONFIG.graphics.glow } }, `
+    varying vec2 vUv; uniform sampler2D tMap, tWide; uniform vec2 uPx; uniform float uGlow; ${tent}
+    void main(){
+      gl_FragColor=vec4(texture2D(tMap,vUv).rgb+tent(tWide,vUv,uPx)*uGlow,1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      gl_FragColor.rgb+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))-0.5)/255.0; }`);
+  const quad = new FullScreenQuad(outMat);
+  const draw = (mat, from, wide, to) => {
+    const u = mat.uniforms, px = wide || from;
+    u.tMap.value = from.texture; if (wide) u.tWide.value = wide.texture;
+    u.uPx.value.set(1 / px.width, 1 / px.height);
+    quad.material = mat; renderer.setRenderTarget(to); quad.render(renderer);
+  };
+  return {
+    setSize() {
+      const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+      sceneRT.setSize(s.x, s.y); LINE_RES.value.copy(s); LINE_DPR.value = renderer.getPixelRatio();
+      down.forEach((t, i) => { const k = 2 ** (i + 1), w = Math.max(1, Math.round(s.x / k)), h = Math.max(1, Math.round(s.y / k)); t.setSize(w, h); if (up[i]) up[i].setSize(w, h); });
+    },
+    render() {
+      renderer.setRenderTarget(sceneRT); renderer.render(scene, camera);
+      for (let i = 0; i < LEVELS; i++) { downMat.uniforms.uFirst.value = i ? 0 : 1; draw(downMat, i ? down[i - 1] : sceneRT, null, down[i]); }
+      for (let i = LEVELS - 2; i >= 0; i--) draw(upMat, down[i], up[i + 1] || down[i + 1], up[i]);
+      draw(outMat, sceneRT, up[0], null);
+    }
+  };
+})();
 
 function onResize() {
   const w = window.innerWidth, h = window.innerHeight;
   camera.aspect = w / h; camera.updateProjectionMatrix();
-  renderer.setSize(w, h); composer.setSize(w, h);
-  bloom.resolution.set(w / 2, h / 2);
+  fitRenderer(); view.setSize();
 }
+view.setSize();
 window.addEventListener('resize', onResize);
 
 // ---------- textures ----------
@@ -412,11 +633,13 @@ function gridTexture() {
   return t;
 }
 function glowTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const g = c.getContext('2d');
-  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'), img = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const r = Math.min(1, Math.hypot(x - N / 2 + 0.5, y - N / 2 + 0.5) / (N / 2 - 1)), a = (1 - r * r) ** 2 * Math.exp(-1.2 * r), o = (y * N + x) * 4;
+    img.data[o] = img.data[o + 1] = img.data[o + 2] = 255; img.data[o + 3] = Math.round(a * 255);
+  }
+  g.putImageData(img, 0, 0);
   return new THREE.CanvasTexture(c);
 }
 const GLOW = glowTexture();
@@ -430,7 +653,9 @@ scene.add(new THREE.HemisphereLight(0x3a5a9a, 0x05060c, 0.55));
 const moon = new THREE.DirectionalLight(0x8fb8ff, 0.5); moon.position.set(-60, 120, 40); scene.add(moon);
 
 const gridTex = gridTexture(); gridTex.repeat.set(125, 125);
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: 0x060912, roughness: 0.38, metalness: 0.55, emissive: 0xffffff, emissiveMap: gridTex, emissiveIntensity: 0.62 }));
+// the floor sits back a hair so lines resting on it show whole. Never do this to walls: seen at a
+// shallow angle they'd slip behind whatever they should be hiding.
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: 0x060912, roughness: 0.38, metalness: 0.55, emissive: 0xffffff, emissiveMap: gridTex, emissiveIntensity: 0.62, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 4 }));
 floor.rotation.x = -Math.PI / 2; scene.add(floor);
 
 // boundary fence
@@ -438,14 +663,15 @@ const fenceMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   uniforms: { uColor: { value: new THREE.Color(0x2bd9ff) }, uTime: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-  fragmentShader: 'uniform vec3 uColor; uniform float uTime; varying vec2 vUv; void main(){ float a=pow(1.0-vUv.y,2.2)*0.75; float scan=0.5+0.5*sin(vUv.y*40.0-uTime*3.0); float ticks=step(0.96,fract(vUv.x*60.0)); a*=0.7+0.3*scan; a+=ticks*(1.0-vUv.y)*0.35; gl_FragColor=vec4(uColor*a*1.6,a); }'
+  fragmentShader: 'uniform vec3 uColor; uniform float uTime; varying vec2 vUv; void main(){ float up=clamp(1.0-vUv.y*1.15,0.0,1.0); float a=pow(up,2.2)*0.75; float scan=0.5+0.5*sin(vUv.y*40.0-uTime*3.0); float tx=vUv.x*60.0, tw=fwidth(tx); float ticks=(1.0-smoothstep(0.02,0.02+tw,abs(fract(tx)-0.5)))*min(1.0,0.04/tw); a*=mix(1.0,0.7+0.3*scan,up); a+=ticks*up*0.35; gl_FragColor=vec4(uColor*a*1.6,a); }'
 });
 const fenceMats = [0x39ff88, 0xffe14a, 0x3ab8ff, 0xff4fd8].map(c => { const m = fenceMat.clone(); m.uniforms = { uColor: { value: new THREE.Color(c) }, uTime: fenceMat.uniforms.uTime }; return m; });
 for (let i = 0; i < 4; i++) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(ARENA * 2, 10), fenceMats[i]);
   const a = i * Math.PI / 2;
   m.position.set(Math.sin(a) * ARENA, 5, Math.cos(a) * ARENA); m.rotation.y = a; scene.add(m);
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(ARENA * 2, 0.25, 0.25), new THREE.MeshBasicMaterial({ color: hdr([0x39ff88, 0xffe14a, 0x3ab8ff, 0xff4fd8][i], 3) }));
+  const railGeo = new THREE.BufferGeometry(); railGeo.setAttribute('position', new THREE.Float32BufferAttribute([-ARENA, 0, 0, ARENA, 0, 0], 3));
+  const rail = neonLines(neonGeometry(railGeo), neonMaterial(hdr([0x39ff88, 0xffe14a, 0x3ab8ff, 0xff4fd8][i], 3), { width: 0.25, max: 2 }));
   rail.position.set(Math.sin(a) * ARENA, 0.15, Math.cos(a) * ARENA); rail.rotation.y = a; scene.add(rail);
 }
 
@@ -457,17 +683,17 @@ for (let i = 0; i < 4; i++) {
     p[i * 3] = R * Math.sin(ph) * Math.cos(th); p[i * 3 + 1] = R * Math.cos(ph); p[i * 3 + 2] = R * Math.sin(ph) * Math.sin(th);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9fcfff, size: 2, sizeAttenuation: false, fog: false })));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9fcfff, size: 3, map: GLOW, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: false, fog: false })));
   const band = new THREE.Mesh(new THREE.CylinderGeometry(1000, 1000, 260, 64, 1, true), new THREE.ShaderMaterial({
     side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
     vertexShader: 'varying float vY; void main(){ vY=uv.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: 'varying float vY; void main(){ float a=pow(1.0-vY,3.0); vec3 c=mix(vec3(0.55,0.25,1.0),vec3(0.1,0.85,1.0),vY); gl_FragColor=vec4(c*a*0.55,a); }'
+    fragmentShader: 'varying float vY; void main(){ float a=pow(clamp(1.0-vY,0.0,1.0),3.0); vec3 c=mix(vec3(0.55,0.25,1.0),vec3(0.1,0.85,1.0),vY); gl_FragColor=vec4(c*a*0.55,a); }'
   }));
   band.position.y = 120; scene.add(band);
-  const peaks = new THREE.Group(), pm = new THREE.LineBasicMaterial({ color: 0x5a3cff, fog: false, transparent: true, opacity: 0.55 });
+  const peaks = new THREE.Group(), pm = neonMaterial(0x5a3cff, { fog: false, opacity: 0.55 });
   for (let i = 0; i < 48; i++) {
     const h = 60 + r() * 160, w = 80 + r() * 120;
-    const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.ConeGeometry(w, h, 4)), pm);
+    const e = neonLines(neonGeometry(new THREE.EdgesGeometry(new THREE.ConeGeometry(w, h, 4))), pm);
     const a = i / 48 * TAU + r() * 0.05; e.position.set(Math.cos(a) * 900, h / 2 - 2, Math.sin(a) * 900); e.rotation.y = r() * 3;
     peaks.add(e);
   }
@@ -497,26 +723,29 @@ function finGeometry() {
   g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0.9, 1.2, 0, 0, 1.4, 0, 0, 0, 0, 0, 1.4, 0, 0.9, 1.2], 3));
   g.computeVertexNormals(); return g;
 }
-const WEDGE = wedgeGeometry(1), WEDGE_EDGES = new THREE.EdgesGeometry(WEDGE), FIN = finGeometry(), FIN_EDGES = new THREE.EdgesGeometry(FIN);
+const WEDGE = wedgeGeometry(1), WEDGE_EDGES = neonGeometry(new THREE.EdgesGeometry(WEDGE)), FIN = finGeometry(), FIN_EDGES = neonGeometry(new THREE.EdgesGeometry(FIN));
 
+const POOL_GEO = new THREE.PlaneGeometry(8, 8).rotateX(-Math.PI / 2);
 function makeTank(color, scale = 1) {
   const g = new THREE.Group(), body = new THREE.Group();
   g.add(body);
   const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0a1222, metalness: 0.85, roughness: 0.22, emissive: color, emissiveIntensity: 0.14, flatShading: true, transparent: true, opacity: 1 });
-  const edgeMat = new THREE.LineBasicMaterial({ color: hdr(color, 2.3), transparent: true, opacity: 1 });
+  const edgeMat = neonMaterial(hdr(color, 2.3));
   body.add(new THREE.Mesh(WEDGE, bodyMat));
-  body.add(new THREE.LineSegments(WEDGE_EDGES, edgeMat));
+  body.add(neonLines(WEDGE_EDGES, edgeMat));
   for (const sx of [-1, 1]) {
     const f = new THREE.Group(); f.position.set(sx * 0.95, 0.1, 0.25); f.rotation.z = sx * -0.35;
-    f.add(new THREE.Mesh(FIN, bodyMat)); f.add(new THREE.LineSegments(FIN_EDGES, edgeMat)); body.add(f);
+    f.add(new THREE.Mesh(FIN, bodyMat)); f.add(neonLines(FIN_EDGES, edgeMat)); body.add(f);
   }
   const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.28), new THREE.MeshBasicMaterial({ color: hdr(color, 4) }));
   core.position.set(0, 0.42, 0.1); body.add(core);
-  const engine = glowSprite(color, 2.2, 0.8); engine.position.set(0, 0.05, 1.65); body.add(engine);
-  const under = glowSprite(color, 5, 0.22); under.position.set(0, -1.2, 0.2); g.add(under);
+  const engine = glowSprite(color, 2.2, 0.7); engine.position.set(0, 0.05, 1.65); body.add(engine);
+  // a soft halo around the tank, and a pool of its light lying flat on the floor
+  const halo = glowSprite(color, 3.4, 0.2); g.add(halo);
+  const pool = new THREE.Mesh(POOL_GEO, new THREE.MeshBasicMaterial({ map: GLOW, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.3 })); g.add(pool);
   g.scale.setScalar(scale);
   scene.add(g);
-  return { g, body, bodyMat, edgeMat, engine, core };
+  return { g, body, bodyMat, edgeMat, engine, core, halo, pool };
 }
 
 class Trail {
@@ -603,8 +832,8 @@ function shock(x, z, color, size, life) {
 }
 const shards = [];
 {
-  const geo = new THREE.EdgesGeometry(new THREE.TetrahedronGeometry(0.6));
-  for (let i = 0; i < 48; i++) { const m = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true })); m.visible = false; scene.add(m); shards.push({ m, v: new THREE.Vector3(), spin: new THREE.Vector3(), t: 0 }); }
+  const geo = neonGeometry(new THREE.EdgesGeometry(new THREE.TetrahedronGeometry(0.6)));
+  for (let i = 0; i < 48; i++) { const m = neonLines(geo, neonMaterial(0xffffff)); m.visible = false; scene.add(m); shards.push({ m, v: new THREE.Vector3(), spin: new THREE.Vector3(), t: 0 }); }
 }
 function debris(x, y, z, color, n) {
   for (let k = 0; k < n; k++) {
@@ -770,7 +999,9 @@ const keys = {};
 const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'fire', ShiftLeft: 'fire', ShiftRight: 'fire' };
 const held = new Set(); // physical keys down, so letting go of one key doesn't cancel another bound to the same action
 const inField = e => e.target && e.target.closest && e.target.closest('input,textarea,select');
+const onButton = e => e.target && e.target.closest && e.target.closest('button'); // Enter already clicks a focused button
 window.addEventListener('keydown', e => {
+  if (e.code === 'Escape' && G.mode === 'title' && subPage) { closePage(); return; }
   if (inField(e)) return;
   const k = KEYMAP[e.code];
   if (k) { held.add(e.code); keys[k] = true; if (G.mode === 'play') e.preventDefault(); }
@@ -779,8 +1010,8 @@ window.addEventListener('keydown', e => {
   else if ((e.code === 'KeyP' || e.code === 'Escape') && G.mode === 'paused') resume();
   else if (e.code === 'KeyM') SFX.setMuted(!SFX.muted);
   else if (e.code === 'KeyV') { G.cockpit = !G.cockpit; save('neontanks.cockpit', G.cockpit); }
-  else if (e.code === 'Enter' && G.mode === 'title') playFromTitle(1);
-  else if (e.code === 'Enter' && G.mode === 'over' && !(e.target && e.target.closest && e.target.closest('button'))) newGame(1, { seed: G.seed, diff: G.diff });
+  else if (e.code === 'Enter' && G.mode === 'title' && !subPage && !onButton(e)) playFromTitle(1);
+  else if (e.code === 'Enter' && G.mode === 'over' && !onButton(e)) newGame(1, { seed: G.seed, diff: G.diff });
 });
 function liveBits() {
   return (keys.up || touch.y < -0.35 ? B_UP : 0) | (keys.down || touch.y > 0.35 ? B_DOWN : 0) | (keys.left || touch.x < -0.35 ? B_LEFT : 0) | (keys.right || touch.x > 0.35 ? B_RIGHT : 0) | (keys.fire || touch.fire ? B_FIRE : 0);
@@ -834,8 +1065,8 @@ G.api.P = P;
 
 // ---------- level building ----------
 const obMat = new THREE.MeshStandardMaterial({ color: 0x0a1020, metalness: 0.6, roughness: 0.28, emissive: 0x1a2c6a, emissiveIntensity: 0.25 });
-const obEdge = [0x39ff88, 0xffe14a, 0x3ab8ff, 0xff4fd8].map(c => new THREE.LineBasicMaterial({ color: hdr(c, 2.4) }));
-const BOX = new THREE.BoxGeometry(1, 1, 1), BOX_EDGES = new THREE.EdgesGeometry(BOX);
+const obEdge = [0x39ff88, 0xffe14a, 0x3ab8ff, 0xff4fd8].map(c => neonMaterial(hdr(c, 2.6), { width: 0.1, max: 1.4 }));
+const BOX = new THREE.BoxGeometry(1, 1, 1), BOX_EDGES = neonGeometry(new THREE.EdgesGeometry(BOX));
 
 function blocked(x, z, r) {
   if (Math.abs(x) > ARENA - r || Math.abs(z) > ARENA - r) return true;
@@ -869,6 +1100,29 @@ function clearLevel() {
 // so the same seed + difficulty + level always builds the same arena.
 const STYLES = ['scatter', 'rings', 'lattice', 'canyons', 'plaza'];
 function levelSeed(n) { return hashStr(G.seed + ':' + n + ':' + G.diff); }
+// The gap rule for every layout: blocks either join up or leave room to drive between them, and nothing
+// crowds the arena's edge. Earlier blocks stay put; a later one that leaves a tight squeeze slides
+// clear, or is left out if there's no room for it.
+function openGaps(list) {
+  const gap = CONFIG.arena.minGap, end = ARENA - gap, out = [];
+  // how far apart two blocks are on each axis (negative when they overlap on it)
+  const apart = (a, b) => [Math.abs(a.x - b.x) - (a.w + b.w) / 2, Math.abs(a.z - b.z) - (a.d + b.d) / 2];
+  const tight = (a, b) => { const [gx, gz] = apart(a, b); return (gx > 0 || gz > 0) && Math.hypot(Math.max(gx, 0), Math.max(gz, 0)) < gap - 1e-6; };
+  for (const o of list) {
+    // trim anything that reaches into the edge lane
+    const x0 = Math.max(o.x - o.w / 2, -end), x1 = Math.min(o.x + o.w / 2, end), z0 = Math.max(o.z - o.d / 2, -end), z1 = Math.min(o.z + o.d / 2, end);
+    const b = { x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0, h: o.h };
+    let near = out.find(q => tight(b, q));
+    for (let i = 0; near && i < 12; i++) {
+      // slide away along whichever axis is already the more open one
+      const [gx, gz] = apart(b, near);
+      if (gx > gz) b.x += (b.x < near.x ? -1 : 1) * (gap - gx); else b.z += (b.z < near.z ? -1 : 1) * (gap - gz);
+      near = out.find(q => tight(b, q));
+    }
+    if (!near && Math.abs(b.x) + b.w / 2 <= end + 1e-6 && Math.abs(b.z) + b.d / 2 <= end + 1e-6) out.push(b);
+  }
+  return out;
+}
 function genObstacles(n, rand) {
   const out = [], style = STYLES[Math.floor(rand() * STYLES.length)], dens = 1 + Math.min(n, 12) * 0.12;
   const box = (x, z, w, d, h) => out.push({ x, z, w, d, h: h || 5 + rand() * (rand() < 0.2 ? 34 : 14) });
@@ -888,11 +1142,13 @@ function genObstacles(n, rand) {
     const walls = 4 + Math.floor(rand() * 3), alongX = rand() < 0.5;
     for (let i = 0; i < walls; i++) {
       const c = lerp(-ARENA + 45, ARENA - 70, i / (walls - 1)) + (rand() - 0.5) * 12, gaps = [rand() * 2 - 1, rand() * 2 - 1].map(g => g * (ARENA - 40));
-      let p = -ARENA + 12;
-      while (p < ARENA - 12) {
-        const len = 18 + rand() * 40, mid = p + len / 2;
+      // every gap is wide enough to drive through, including the ones at the arena's edges
+      const gap = CONFIG.arena.minGap, end = ARENA - gap;
+      let p = -end;
+      while (p < end - 8) {
+        const len = Math.min(18 + rand() * 40, end - p), mid = p + len / 2;
         if (!gaps.some(g => Math.abs(g - mid) < 22)) box(alongX ? mid : c, alongX ? c : mid, alongX ? len : 5, alongX ? 5 : len, 7 + rand() * 9);
-        p += len + 4;
+        p += len + gap;
       }
     }
   } else {
@@ -900,7 +1156,7 @@ function genObstacles(n, rand) {
     for (let i = 0; i < k; i++) { const a = i / k * TAU, s = 6 + rand() * 5; box(Math.cos(a) * R, Math.sin(a) * R, s, s, 20 + rand() * 25); }
     scatter(Math.round(12 * dens));
   }
-  return { style, list: out };
+  return { style, list: openGaps(out) };
 }
 function buildLevel(n) {
   clearLevel();
@@ -914,9 +1170,8 @@ function buildLevel(n) {
     G.obstacles.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, h });
     const mat = obEdge[(i + n) % 4];
     const m = new THREE.Mesh(BOX, obMat); m.scale.set(w, h, d); m.position.set(x, h / 2, z);
-    const e = new THREE.LineSegments(BOX_EDGES, mat); e.scale.copy(m.scale); e.position.copy(m.position);
-    const cap = glowSprite(mat.color, 3, 0.6); cap.position.set(x, h + 0.2, z);
-    scene.add(m, e, cap); G.obMeshes.push(m, e, cap);
+    const e = neonLines(BOX_EDGES, mat); e.scale.copy(m.scale); e.position.copy(m.position);
+    scene.add(m, e); G.obMeshes.push(m, e);
   });
   const L = CONFIG.levels;
   // cores
@@ -940,7 +1195,7 @@ function buildLevel(n) {
     const ax = mx + fwdX(h) * 34, az = mz + fwdZ(h) * 34, ex = mx - fwdX(h) * WARP_LEN, ez = mz - fwdZ(h) * WARP_LEN;
     const bx0 = Math.min(ax, ex) - WARP_R - 6, bx1 = Math.max(ax, ex) + WARP_R + 6;
     const bz0 = Math.min(az, ez) - WARP_R - 6, bz1 = Math.max(az, ez) + WARP_R + 6;
-    for (let i = G.obstacles.length - 1; i >= 0; i--) { const o = G.obstacles[i]; if (o.x1 > bx0 - 8 && o.x0 < bx1 + 8 && o.z1 > bz0 - 8 && o.z0 < bz1 + 8) { G.obstacles.splice(i, 1); for (const m of G.obMeshes.splice(i * 3, 3)) scene.remove(m); } }
+    for (let i = G.obstacles.length - 1; i >= 0; i--) { const o = G.obstacles[i]; if (o.x1 > bx0 - 8 && o.x0 < bx1 + 8 && o.z1 > bz0 - 8 && o.z0 < bz1 + 8) { G.obstacles.splice(i, 1); for (const m of G.obMeshes.splice(i * 2, 2)) scene.remove(m); } }
     G.warpTube = makeWarpTube(mx, mz, h);
   }
   // hunters
@@ -975,11 +1230,11 @@ function spawnEnemy(rand = G.rand, far = false) {
 
 // Cores glow in the player's own cyan, so they read as "your energy" and don't get mixed up with gold loot boxes or yellow rapid fire.
 const CORE_COLOR = 0x46f2ff;
-const CORE_GEO = new THREE.OctahedronGeometry(1.3), CORE_EDGES = new THREE.EdgesGeometry(CORE_GEO);
+const CORE_GEO = new THREE.OctahedronGeometry(1.3), CORE_EDGES = neonGeometry(new THREE.EdgesGeometry(CORE_GEO));
 function makeCore(x, z) {
   const g = new THREE.Group();
   const m = new THREE.Mesh(CORE_GEO, new THREE.MeshStandardMaterial({ color: 0x00262c, emissive: 0x2ad8f0, emissiveIntensity: 1.6, metalness: 0.4, roughness: 0.3 }));
-  const e = new THREE.LineSegments(CORE_EDGES, new THREE.LineBasicMaterial({ color: hdr(0xb4faff, 3.5) }));
+  const e = neonLines(CORE_EDGES, neonMaterial(hdr(0xb4faff, 3.5)));
   const ring = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.06, 6, 40), new THREE.MeshBasicMaterial({ color: hdr(CORE_COLOR, 3) }));
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.6, 40, 8, 1, true), new THREE.MeshBasicMaterial({ color: hdr(CORE_COLOR, 0.7), transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
   beam.position.y = 20;
@@ -1027,20 +1282,20 @@ function decoTexture(kind) {
   return t;
 }
 const DECO_TEX = {}; for (const k in ITEMS) DECO_TEX[k] = decoTexture(k);
-const LOOT_BODY = new THREE.BoxGeometry(2.4, 2, 2.4), LOOT_BODY_E = new THREE.EdgesGeometry(LOOT_BODY);
+const LOOT_BODY = new THREE.BoxGeometry(2.4, 2, 2.4), LOOT_BODY_E = neonGeometry(new THREE.EdgesGeometry(LOOT_BODY));
 const LOOT_T1 = new THREE.BoxGeometry(1.9, 0.34, 1.9), LOOT_T2 = new THREE.BoxGeometry(1.3, 0.3, 1.3), LOOT_BASE = new THREE.BoxGeometry(2.9, 0.24, 2.9);
 const LOOT_FIN = new THREE.OctahedronGeometry(0.34);
 function makeItem(kind, x, z) {
   const C = ITEMS[kind], g = new THREE.Group(), box = new THREE.Group();
   const bodyMat = new THREE.MeshStandardMaterial({ map: DECO_TEX[kind], emissiveMap: DECO_TEX[kind], emissive: 0xffffff, emissiveIntensity: 1.15, metalness: 0.5, roughness: 0.35, transparent: true });
   const gold = new THREE.MeshStandardMaterial({ color: 0xffc94a, metalness: 1, roughness: 0.28, emissive: 0xffb020, emissiveIntensity: 0.35, transparent: true });
-  const edge = new THREE.LineBasicMaterial({ color: hdr(0xffd447, 2.6), transparent: true });
+  const edge = neonMaterial(hdr(0xffd447, 2.6));
   const body = new THREE.Mesh(LOOT_BODY, bodyMat);
   const t1 = new THREE.Mesh(LOOT_T1, gold); t1.position.y = 1.17;
   const t2 = new THREE.Mesh(LOOT_T2, gold); t2.position.y = 1.49;
   const fin = new THREE.Mesh(LOOT_FIN, new THREE.MeshBasicMaterial({ color: hdr(C.color, 3), transparent: true })); fin.position.y = 2.0;
   const base = new THREE.Mesh(LOOT_BASE, gold); base.position.y = -1.1;
-  box.add(body, new THREE.LineSegments(LOOT_BODY_E, edge), t1, t2, fin, base);
+  box.add(body, neonLines(LOOT_BODY_E, edge), t1, t2, fin, base);
   const pad = new THREE.Mesh(new THREE.RingGeometry(2.4, 2.8, 8), new THREE.MeshBasicMaterial({ color: hdr(C.color, 2), side: THREE.DoubleSide, transparent: true, opacity: 0.7 }));
   pad.rotation.x = -Math.PI / 2; pad.position.y = -1.45;
   const glow = glowSprite(C.color, 7, 0.45);
@@ -1055,7 +1310,7 @@ const holoMat = (color, k) => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   uniforms: { uColor: { value: new THREE.Color(color) }, uTime: { value: 0 }, uFade: { value: 1 }, uK: { value: k } },
   vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vP=position; vN=normalize(normalMatrix*normal); vV=normalize(-(viewMatrix*w).xyz); gl_Position=projectionMatrix*viewMatrix*w; }',
-  fragmentShader: 'uniform vec3 uColor; uniform float uTime; uniform float uFade; uniform float uK; varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ float f=pow(1.0-abs(dot(vN,vV)),2.2); float scan=0.55+0.45*sin(vP.y*9.0-uTime*7.0); float hex=step(0.86,fract(vP.x*1.6+vP.z*0.9))+step(0.86,fract(vP.z*1.6-vP.x*0.9)); float a=(f*0.9+0.06*scan+hex*0.14*uK)*uFade; gl_FragColor=vec4(uColor*a*1.1,a); }'
+  fragmentShader: 'uniform vec3 uColor; uniform float uTime; uniform float uFade; uniform float uK; varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ float f=pow(max(0.0,1.0-abs(dot(vN,vV))),2.2); float scan=0.55+0.45*sin(vP.y*9.0-uTime*7.0); float hex=step(0.86,fract(vP.x*1.6+vP.z*0.9))+step(0.86,fract(vP.z*1.6-vP.x*0.9)); float a=(f*0.9+0.06*scan+hex*0.14*uK)*uFade; gl_FragColor=vec4(uColor*a*1.1,a); }'
 });
 const BUBBLE_GEO = new THREE.IcosahedronGeometry(3.8, 3);
 function holoBubble(color, life, k) {
@@ -1458,7 +1713,7 @@ function enterLevel(n) {
 }
 // starts a run; every run records its inputs so it can be replayed exactly
 function newGame(n, opts = {}) {
-  SFX.init();
+  SFX.init(); subPage = null;
   G.seed = cleanSeed(opts.seed || G.seed) || randomSeed();
   G.diff = clamp(opts.diff == null ? G.diff : opts.diff, 0, 3);
   G.score = opts.score || 0; G.lives = opts.lives || CONFIG.player.lives; G.kills = 0; G.coresAll = 0; G.runTime = 0; G.endPt = null; G.cleared = 0; G.warps = 0; G.itemsGot = 0; G.startLevel = n;
@@ -1483,7 +1738,7 @@ function pause() {
   $('btnSaveLvP').style.display = ''; $('btnResume').focus();
 }
 function resume() { SFX.init(); G.mode = 'play'; $('ov').classList.add('hide'); }
-function showScreen(id) { for (const s of ['scrTitle', 'scrPause', 'scrOver']) $(s).style.display = s === id ? '' : 'none'; $('ov').classList.remove('hide', 'soft'); $('toast').textContent = ''; }
+function showScreen(id) { for (const s of ['scrTitle', 'scrPause', 'scrOver', 'scrHow', 'scrKeys', 'scrAdv']) $(s).style.display = s === id ? '' : 'none'; $('ov').classList.remove('hide', 'soft'); $('ov').classList.toggle('page', !!subPage); $('toast').textContent = ''; }
 function gameOver(replayDone) {
   if (G.mode !== 'play' && G.mode !== 'trans') return;
   G.mode = 'over'; SFX.engine(0, false);
@@ -1548,7 +1803,7 @@ function renderSaved() {
     sp.append(b, (it.type === 'replay' ? 'from level ' + it.level + ', score ' + (it.final || 0).toLocaleString() + ' · ' : '') + it.seed + ' · ' + DIFF[it.diff].name);
     const go = document.createElement('button'); go.textContent = it.type === 'replay' ? 'Watch' : 'Play';
     go.addEventListener('click', () => {
-      if (it.type === 'replay') { try { const r = parseCode(it.code); newGame(r.level, { seed: r.seed, diff: r.diff, score: r.score, lives: r.lives, replay: r }); } catch (e) { $('codeErr').textContent = e.message; } }
+      if (it.type === 'replay') { try { const r = parseCode(it.code); newGame(r.level, { seed: r.seed, diff: r.diff, score: r.score, lives: r.lives, replay: r }); } catch (e) { sp.textContent = e.message; } }
       else newGame(it.level, { seed: it.seed, diff: it.diff });
     });
     const del = document.createElement('button'); del.className = 'ghost'; del.textContent = 'Remove';
@@ -1561,6 +1816,12 @@ function watchCode(code) {
   catch (e) { $('codeErr').textContent = e.message || 'That replay code could not be read.'; }
 }
 $('btnPlay').addEventListener('click', () => playFromTitle(1));
+// the pages behind the title screen's buttons; Done, Esc or Enter goes back
+let subPage = null;
+function openPage(id, from) { subPage = from; $('codeErr').textContent = ''; showScreen(id); $(id).querySelector('.btnBack').focus(); }
+function closePage() { const from = subPage; subPage = null; showScreen('scrTitle'); from.focus(); }
+for (const [btn, page] of [['btnHow', 'scrHow'], ['btnKeys', 'scrKeys'], ['btnAdv', 'scrAdv']]) $(btn).addEventListener('click', e => openPage(page, e.currentTarget));
+for (const b of document.querySelectorAll('.btnBack')) b.addEventListener('click', closePage);
 $('btnDice').addEventListener('click', () => { $('seedIn').value = randomSeed(); });
 $('seedIn').addEventListener('input', e => { const v = cleanSeed(e.target.value); if (v !== e.target.value) e.target.value = v; });
 $('btnWatch').addEventListener('click', () => watchCode($('codeIn').value));
@@ -1676,12 +1937,26 @@ function syncTank(tank, trail, x, z, h, turnV, t, phase, alpha = 1) {
   tank.body.rotation.z = lerp(tank.body.rotation.z, clamp(turnV, -2.5, 2.5) * 0.12, 0.15);
   tank.body.rotation.x = Math.sin(t * 1.7 + phase) * 0.03;
   tank.core.rotation.y = t * 3;
-  tank.engine.material.opacity = 0.7 + 0.3 * Math.sin(t * 30 + phase);
-  tank.bodyMat.opacity = alpha; tank.edgeMat.opacity = alpha;
+  tank.pool.position.y = (0.08 - tank.g.position.y) / tank.g.scale.y;
+  tank.bodyMat.opacity = alpha; tank.edgeMat.opacity = alpha; tank.halo.material.opacity = 0.2 * alpha; tank.pool.material.opacity = 0.3 * alpha;
   trail.push(x + Math.sin(h) * 1.4, HOVER + bob, z + Math.cos(h) * 1.4);
   trail.write(alpha);
 }
 const camPos = new THREE.Vector3(0, 30, 150), camLook = new THREE.Vector3();
+let camFit = 1;
+// how much of the way from the tank to the camera is clear of blocks, 0 to 1
+function camRoom(ax, ay, az, bx, by, bz) {
+  const M = 0.5, a = [ax, ay, az], d = [bx - ax, by - ay, bz - az]; let room = 1;
+  for (const o of G.obstacles) {
+    const lo = [o.x0 - M, -9, o.z0 - M], hi = [o.x1 + M, o.h + M, o.z1 + M]; let t0 = -Infinity, t1 = Infinity;
+    for (let i = 0; i < 3; i++) {
+      if (Math.abs(d[i]) < 1e-6) { if (a[i] < lo[i] || a[i] > hi[i]) t1 = -Infinity; continue; }
+      const p = (lo[i] - a[i]) / d[i], q = (hi[i] - a[i]) / d[i]; t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q));
+    }
+    if (t0 >= 0 && t0 < t1 && t0 < room) room = t0;
+  }
+  return room;
+}
 function updateCamera(dt) {
   const t = G.time;
   let tx, ty, tz, lx, ly, lz;
@@ -1701,10 +1976,15 @@ function updateCamera(dt) {
   const k = 1 - Math.exp(-dt * (G.mode === 'title' ? 2 : G.endPt && !P.alive ? 1.6 : 6));
   camPos.x = lerp(camPos.x, tx, k); camPos.y = lerp(camPos.y, ty, k); camPos.z = lerp(camPos.z, tz, k);
   camLook.x = lerp(camLook.x, lx, Math.min(1, k * 1.6)); camLook.y = lerp(camLook.y, ly, Math.min(1, k * 1.6)); camLook.z = lerp(camLook.z, lz, Math.min(1, k * 1.6));
-  // keep the camera out of tall blocks in chase view
-  const o = { x: camPos.x, z: camPos.z };
-  if (!G.cockpit && G.mode === 'play') { for (const b of G.obstacles) if (o.x > b.x0 - 1 && o.x < b.x1 + 1 && o.z > b.z0 - 1 && o.z < b.z1 + 1 && camPos.y < b.h + 1) camPos.y = lerp(camPos.y, b.h + 2, 0.3); }
   camera.position.copy(camPos);
+  // Walls are only solid from the outside, so the camera must never end up in one or behind one.
+  // If a block is in the way, slide in towards the tank (and up a little, to see over it) at once, then ease back out.
+  const eye = G.endPt && (G.mode === 'over' || !P.alive) ? G.endPt : G.mode === 'title' || G.mode === 'over' ? null : P;
+  if (eye && !(G.cockpit && P.alive)) {
+    const room = camRoom(eye.x, 2.4, eye.z, camPos.x, camPos.y, camPos.z);
+    camFit = Math.min(room, lerp(camFit, 1, 1 - Math.exp(-dt * 4)));
+    camera.position.set(lerp(eye.x, camPos.x, camFit), lerp(2.4, camPos.y, camFit) + (1 - camFit) * 2.2, lerp(eye.z, camPos.z, camFit));
+  } else camFit = 1;
   G.shake = Math.max(0, G.shake - dt * 2.5);
   if (G.shake > 0) { const s = G.shake * 0.35; camera.position.x += (Math.random() - 0.5) * s; camera.position.y += (Math.random() - 0.5) * s; camera.position.z += (Math.random() - 0.5) * s; }
   camera.lookAt(camLook);
@@ -1773,7 +2053,7 @@ function frame(now) {
   if (G.mode === 'play') SFX.engine(Math.hypot(P.vx, P.vz), P.alive); else if (running) SFX.engine(0, false);
   SFX.tick(G.mode === 'play' || G.mode === 'trans');
   if (G.mode === 'play' || G.mode === 'trans' || G.mode === 'paused') { updateHud(); updateEnergyBar(); drawRadar(); }
-  composer.render();
+  view.render();
 }
 
 // ---------- boot ----------

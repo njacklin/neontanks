@@ -41,9 +41,9 @@ On touch screens there is an on-screen stick and a Fire button.
 
 ## Seeds, saved levels and replays
 
-- Every arena is generated from a seed plus a difficulty setting (Easy, Normal, Hard, Brutal). The same seed, difficulty and level always build the same arena.
+- Every arena is generated from a seed plus a difficulty setting (Easy, Normal, Hard, Brutal). Pick your own seed under Advanced Options on the title screen. The same seed, difficulty and level always build the same arena.
 - Save this level (pause screen or end screen) adds the level to a saved list on the title screen, kept in your browser.
-- Every run records its inputs once per fixed 1/60 s simulation tick. Watch it again, save it, or copy it as a replay code (`NT1|seed|difficulty|level|score|lives|inputs`) to paste back in later.
+- Every run records its inputs once per fixed 1/60 s simulation tick. Watch it again, save it, or copy it as a replay code (`NT1|seed|difficulty|level|score|lives|inputs`) to paste back in later, also under Advanced Options.
 
 ## Code layout
 
