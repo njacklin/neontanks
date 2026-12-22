@@ -64,7 +64,7 @@ export class Trail {
     }
   }
   draw(k = 1) {
-    const C = CONFIG.trail, p = this.pts, now = G.time, { position, glow } = this.geo.attributes;
+    const C = CONFIG.trail, p = this.pts, now = G.time, { position, across, glow } = this.geo.attributes;
     // forget points that have faded out (the last one kept is fully dark, so the end never pops)
     while (p.length > this.n || (p.length > 1 && now - p[p.length - 2][2] > this.life)) p.pop();
     let nx = 0, nz = 0;
@@ -73,11 +73,10 @@ export class Trail {
       const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], dx = a[0] - b[0], dz = a[1] - b[1], l = Math.hypot(dx, dz);
       if (l > 1e-3) { nx = -dz / l * C.width / 2; nz = dx / l * C.width / 2; }
       const g = (1 - clamp((now - p[i][2]) / this.life, 0, 1)) ** 1.5 * C.brightness * k;
-      position.setXYZ(i * 2, p[i][0] - nx, C.height, p[i][1] - nz); position.setXYZ(i * 2 + 1, p[i][0] + nx, C.height, p[i][1] + nz);
-      glow.setX(i * 2, g); glow.setX(i * 2 + 1, g);
+      for (const v of [i * 2, i * 2 + 1]) { position.setXYZ(v, p[i][0], C.height, p[i][1]); across.setXY(v, nx, nz); glow.setX(v, g); }
     }
     this.geo.setDrawRange(0, Math.max(0, p.length - 1) * 6);
-    position.needsUpdate = glow.needsUpdate = true;
+    position.needsUpdate = across.needsUpdate = glow.needsUpdate = true;
   }
   dispose() { scene.remove(this.mesh); this.geo.dispose(); this.mesh.material.dispose(); }
 }

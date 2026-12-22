@@ -2,9 +2,14 @@
 
 ## Snail trails and a helping hand (web and phone)
 - Trails now show where a tank has really been. They used to stretch from the tank to some random-looking spot on the map, because on most screens the game never got around to laying down new trail. Now it's a proper snail trail: a glowing ribbon on the floor that follows your path and fades away behind you.
-- Enemy trails fade much more slowly than yours, so you can spot where a hunter has been and follow it home. They finish fading even after the tank is gone.
+- Enemy trails fade much more slowly than yours, so you can spot where a hunter has been and follow it home. They stay smooth and solid from right across the arena, and finish fading even after the tank is gone.
 - Feeling lost? Go 30 seconds without picking up a core and a pulsing dashed line leads you to the closest one. It sticks with that core until you collect one, so it never leads you in circles. It runs straight under walls, so finding the way around is still up to you. Got all the cores? Then it points to the gate.
 - The rules haven't changed, so your saved replays still work.
+
+## Tidier warps (web and phone)
+- On the phone, Warp to level is gone from the title screen, so it's nice and clean: just Play and difficulty. The rest of this is for the web version.
+- Warp to level on the title screen now offers 5, 10, 15, 20 and 25, instead of that odd 1, 4, 7, 10, 13.
+- Level 5 is open from your very first game, if you're feeling brave. Starting level 5 opens 10, starting 10 opens 15, and so on. It doesn't matter whether you played your way there or warped.
 
 ## One shared game (web and phone)
 Under-the-hood spring cleaning. The web and phone versions used to be two nearly identical copies of the game. Now there's one shared game, and each version only adds its own controls and layout. It should play exactly as before.

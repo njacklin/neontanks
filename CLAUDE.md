@@ -66,7 +66,7 @@ Both sets of keys work at once, for two-handed driving.
 
 Touch screens get an on-screen stick and a Fire button.
 
-The title screen keeps only Play and difficulty up front (plus warps and saved runs once you have some), and should fit without scrolling. How to Play, Controls and Advanced Options (seed, replay code) are their own pages.
+The title screen keeps only Play and difficulty up front (plus saved runs once you have some), and should fit without scrolling. The web version adds the Warp to level buttons; the phone leaves them out to keep its first screen super clean. How to Play, Controls and Advanced Options (seed, replay code) are their own pages.
 
 ## Repo layout
 

@@ -75,10 +75,14 @@ export const hdr = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
 
 // ---------- ribbons on the floor ----------
 // Flat glowing strips for tank trails and the tether. Each point along a ribbon has two corners, one per side.
+// Seen from far away a flat strip gets thinner than a pixel and would break up into dots, so the shader
+// keeps it at least RIBBON_MIN screen points thick. The fog still fades it with distance.
+const RIBBON_MIN = 3;
 export function ribbonGeometry(points) {
   const g = new THREE.BufferGeometry(), side = new Float32Array(points * 2), idx = [];
   for (let i = 0; i < points; i++) { side[i * 2] = -1; side[i * 2 + 1] = 1; if (i) { const o = i * 2; idx.push(o - 2, o - 1, o, o - 1, o + 1, o); } }
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(points * 6), 3));
+  g.setAttribute('across', new THREE.BufferAttribute(new Float32Array(points * 4), 2)); // floor offset (x, z) from the middle to the right-hand edge
   g.setAttribute('side', new THREE.BufferAttribute(side, 1));
   g.setAttribute('along', new THREE.BufferAttribute(new Float32Array(points * 2), 1)); // distance along the ribbon, for dashes
   g.setAttribute('glow', new THREE.BufferAttribute(new Float32Array(points * 2), 1));  // brightness
@@ -87,14 +91,27 @@ export function ribbonGeometry(points) {
 // dash: the length of each dash and each gap, or 0 for a solid ribbon
 export const ribbonMaterial = (color, dash = 0) => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-  uniforms: { uColor: { value: new THREE.Color(color) }, uDash: { value: dash }, uShift: { value: 0 }, uFog: { value: scene.fog.density } },
+  uniforms: { uColor: { value: new THREE.Color(color) }, uDash: { value: dash }, uShift: { value: 0 }, uRes: LINE_RES, uDpr: LINE_DPR, uMin: { value: RIBBON_MIN }, uFog: { value: scene.fog.density } },
   vertexShader: `
-    attribute float side, along, glow; varying float vSide, vAlong, vGlow, vDist;
-    void main(){ vec4 p=modelViewMatrix*vec4(position,1.0); vSide=side; vAlong=along; vGlow=glow; vDist=-p.z; gl_Position=projectionMatrix*p; }`,
+    attribute vec2 across; attribute float side, along, glow; uniform vec2 uRes; uniform float uDpr, uMin;
+    varying float vSide, vAlong, vGlow, vDist;
+    vec4 at(vec2 off){ return projectionMatrix*modelViewMatrix*vec4(position+vec3(off.x,0.0,off.y),1.0); }
+    vec2 px(vec4 p){ return p.xy/p.w*uRes*0.5; }
+    void main(){
+      vec4 mid=at(vec2(0.0)), p=at(across*side); vSide=side; vAlong=along; vGlow=glow; vDist=mid.w;
+      if(mid.w>8.0){
+        // how thick the strip looks on screen, measured square to the way it runs
+        vec2 run=px(at(vec2(-across.y,across.x)))-px(mid), n=normalize(vec2(-run.y,run.x)+vec2(0.0,1e-6));
+        float d=dot(px(at(across))-px(mid),n), least=0.5*uMin*uDpr, thick=abs(d);
+        if(thick<least){ p.xy+=n*(d<0.0?-1.0:1.0)*side*(least-thick)/(uRes*0.5)*p.w; }
+      }
+      gl_Position=p;
+    }`,
   fragmentShader: `
     uniform vec3 uColor; uniform float uDash, uShift, uFog; varying float vSide, vAlong, vGlow, vDist;
     void main(){
-      float e=1.0-vSide*vSide, a=e*e*vGlow;
+      // edge smoothing can sample just past the strip's sides, so keep that dark
+      float e=max(0.0,1.0-vSide*vSide), a=e*e*vGlow;
       if(uDash>0.0){
         // on for half of every dash-and-gap, with edges smoothed to about a pixel
         float s=(vAlong+uShift)/(uDash*2.0), d=abs(fract(s)-0.5)*2.0;
