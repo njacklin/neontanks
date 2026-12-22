@@ -5,6 +5,7 @@ A big polish pass: cleaner lines, softer glow, roomier arenas and a simpler titl
 
 - Wall and block edges are thin, solid neon lines now. No more dashes, and no more flicker while you drive. Tanks, cores, loot boxes, debris, the arena rail and the far-off peaks all use the same new lines.
 - A much smoother glow around your tank and the bad guys. It used to break up into little squares; now it's a soft, round halo, and each tank casts a pool of its own light on the floor.
+- The glow under each tank is steady now. It used to flutter, which got distracting.
 - The 3D view is sharper, with smoothed edges and round stars. Really big windows ease off the sharpness a little so things stay smooth.
 - The barrier around the arena fades away softly as it goes up, and the little glow dots on top of the walls are gone.
 - Walls are properly solid. Up close, the camera could slip inside a wall and see right through it; now it slides in behind your tank instead.

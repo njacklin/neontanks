@@ -739,7 +739,7 @@ function makeTank(color, scale = 1) {
   }
   const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.28), new THREE.MeshBasicMaterial({ color: hdr(color, 4) }));
   core.position.set(0, 0.42, 0.1); body.add(core);
-  const engine = glowSprite(color, 2.2, 0.8); engine.position.set(0, 0.05, 1.65); body.add(engine);
+  const engine = glowSprite(color, 2.2, 0.7); engine.position.set(0, 0.05, 1.65); body.add(engine);
   // a soft halo around the tank, and a pool of its light lying flat on the floor
   const halo = glowSprite(color, 3.4, 0.2); g.add(halo);
   const pool = new THREE.Mesh(POOL_GEO, new THREE.MeshBasicMaterial({ map: GLOW, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.3 })); g.add(pool);
@@ -1937,7 +1937,6 @@ function syncTank(tank, trail, x, z, h, turnV, t, phase, alpha = 1) {
   tank.body.rotation.z = lerp(tank.body.rotation.z, clamp(turnV, -2.5, 2.5) * 0.12, 0.15);
   tank.body.rotation.x = Math.sin(t * 1.7 + phase) * 0.03;
   tank.core.rotation.y = t * 3;
-  tank.engine.material.opacity = 0.7 + 0.3 * Math.sin(t * 30 + phase);
   tank.pool.position.y = (0.08 - tank.g.position.y) / tank.g.scale.y;
   tank.bodyMat.opacity = alpha; tank.edgeMat.opacity = alpha; tank.halo.material.opacity = 0.2 * alpha; tank.pool.material.opacity = 0.3 * alpha;
   trail.push(x + Math.sin(h) * 1.4, HOVER + bob, z + Math.cos(h) * 1.4);
