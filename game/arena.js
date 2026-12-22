@@ -7,6 +7,7 @@ import { G } from './state.js';
 import { makeCore, makeItem } from './items.js';
 import { warpLight, WARP_LEN, WARP_R, makeWarpTube } from './warp.js';
 import { spawnEnemy } from './enemies.js';
+import { clearTrails } from './tanks.js';
 import { updateHud } from './hud.js';
 
 // ---------- level building ----------
@@ -33,6 +34,7 @@ export function freeSpot(rand, r, avoid = []) {
 function clearLevel() {
   for (const m of G.obMeshes) scene.remove(m);
   for (const e of G.enemies) { scene.remove(e.tank.g); e.trail.dispose(); }
+  clearTrails();
   for (const s of G.shots) scene.remove(s.m);
   for (const it of G.items) scene.remove(it.g);
   for (const c of G.cores) scene.remove(c.g);
@@ -107,7 +109,7 @@ function genObstacles(n, rand) {
 export function buildLevel(n) {
   clearLevel();
   const rand = G.rand = rng(levelSeed(n)), D = DIFF[G.diff];
-  G.level = n; G.levelTime = 0; G.coresGot = 0; G.reinforceT = 0; G.overT = 0; G.diedThisLevel = false;
+  G.level = n; G.levelTime = 0; G.coresGot = 0; G.coreT = 0; G.lostTo = null; G.reinforceT = 0; G.overT = 0; G.diedThisLevel = false;
   const spawn = [0, ARENA - 30];
   const gen = genObstacles(n, rand); G.style = gen.style;
   gen.list.forEach((o, i) => {

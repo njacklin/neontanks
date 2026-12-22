@@ -18,7 +18,7 @@ export function resetPlayer() {
   P.x = 0; P.z = ARENA - 30; P.h = 0; P.vx = P.vz = 0; P.turnV = 0; P.shield = C.shield;
   P.alive = true; P.inv = C.respawnSafeTime; P.speedT = P.rapidT = P.cloakT = 0; P.fireCD = 0; P.side = 1; P.respawnT = 0;
   P.energy = 1; P.fireBuf = 0; P.fireHeld = true; // let go of Space before the first shot
-  P.tank.g.visible = true; P.trail.reset(P.x, HOVER, P.z);
+  P.tank.g.visible = true; P.trail.reset();
 }
 export function damagePlayer(d, x, z) {
   if (!P.alive || P.inv > 0 || G.mode !== 'play') return;

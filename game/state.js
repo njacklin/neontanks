@@ -8,6 +8,7 @@ export const G = {
   obstacles: [], obMeshes: [], enemies: [], shots: [], items: [], cores: [], coresTotal: 0, coresGot: 0, gate: null,
   time: 0, levelTime: 0, shake: 0, msgT: 0, hintT: 0, transT: 0, reinforceT: 0, overT: 0,
   seed: cleanSeed(load('neontanks.seed', '')) || randomSeed(), diff: clamp(load('neontanks.diff', 1) | 0, 0, 3), rand: Math.random,
+  coreT: 0, lostTo: null, // when the last core was collected (in levelTime), and what the tether points a lost player to
   run: null, replay: null, tick: 0, acc: 0,
   page: null, pageBack: null, pageFrom: null // the open menu page, the screen behind it, and the button that opened it
 };

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { clamp } from './core.js';
 import { scene } from './stage.js';
-import { neonGeometry, neonMaterial, hdr, neonLines } from './neon.js';
+import { neonGeometry, neonMaterial, hdr, neonLines, ribbonGeometry, ribbonMaterial } from './neon.js';
 import { glowSprite, GLOW } from './world.js';
 import { G, P } from './state.js';
 
@@ -44,42 +44,53 @@ export function makeTank(color, scale = 1) {
   return { g, body, bodyMat, edgeMat, engine, core, halo, pool };
 }
 
+// A snail trail: a ribbon on the floor along the path a tank has driven. Every point remembers when it
+// was laid down and fades out over cfg.life seconds, even while the tank sits still.
 export class Trail {
-  // every segment remembers when it was laid down and fades out over cfg.life seconds, even while you sit still
   constructor(color, cfg) {
-    const n = cfg.points;
-    this.n = n; this.life = cfg.life; this.pts = []; this.color = new THREE.Color(color);
-    const g = new THREE.BufferGeometry();
-    this.pos = new Float32Array(n * 2 * 3); this.col = new Float32Array(n * 2 * 3);
-    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
-    const idx = []; for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-    g.setIndex(idx); this.geo = g;
-    this.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    this.n = cfg.points; this.life = cfg.life; this.spacing = cfg.spacing; this.pts = []; // newest first, each [x, z, time]
+    this.geo = ribbonGeometry(this.n);
+    this.mesh = new THREE.Mesh(this.geo, ribbonMaterial(color));
     this.mesh.frustumCulled = false; scene.add(this.mesh);
   }
-  reset(x, y, z) { const t = G.time - this.life; this.pts = []; for (let i = 0; i < this.n; i++) this.pts.push([x, y, z, t]); this.write(); }
-  push(x, y, z) {
-    const h = this.pts[0], now = G.time, sp = CONFIG.trail.spacing;
-    if (!h) { this.reset(x, y, z); return; }
-    if ((h[0] - x) ** 2 + (h[2] - z) ** 2 > sp * sp) { this.pts.unshift([x, y, z, now]); this.pts.length = this.n; }
-    else { h[0] = x; h[1] = y; h[2] = z; h[3] = now; }
-    this.write();
-  }
-  write(k = 1) {
-    if (!this.pts.length) return;
-    const C = CONFIG.trail, now = G.time;
-    for (let i = 0; i < this.n; i++) {
-      const p = this.pts[i] || this.pts[this.pts.length - 1], age = clamp((now - p[3]) / this.life, 0, 1);
-      const a = (1 - age) ** 1.5 * (1 - i / this.n) ** 0.5 * C.brightness * k, o = i * 6;
-      this.pos[o] = p[0]; this.pos[o + 1] = p[1] + C.bottom; this.pos[o + 2] = p[2];
-      this.pos[o + 3] = p[0]; this.pos[o + 4] = p[1] + C.top; this.pos[o + 5] = p[2];
-      for (let j = 0; j < 2; j++) { this.col[o + j * 3] = this.color.r * a; this.col[o + j * 3 + 1] = this.color.g * a; this.col[o + j * 3 + 2] = this.color.b * a; }
+  reset() { this.pts = []; this.draw(); }
+  // pts[0] rides along with the tank; the ones behind it stay where they were laid down
+  push(x, z) {
+    const p = this.pts, now = G.time;
+    if (p.length < 2) p.unshift([x, z, now]);
+    else {
+      p[0] = [x, z, now];
+      if (Math.hypot(x - p[1][0], z - p[1][1]) >= this.spacing) p.unshift([x, z, now]);
     }
-    this.geo.attributes.position.needsUpdate = true; this.geo.attributes.color.needsUpdate = true;
+  }
+  draw(k = 1) {
+    const C = CONFIG.trail, p = this.pts, now = G.time, { position, glow } = this.geo.attributes;
+    // forget points that have faded out (the last one kept is fully dark, so the end never pops)
+    while (p.length > this.n || (p.length > 1 && now - p[p.length - 2][2] > this.life)) p.pop();
+    let nx = 0, nz = 0;
+    for (let i = 0; i < p.length; i++) {
+      // sideways direction, from the points on either side; doubling straight back keeps the last one
+      const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], dx = a[0] - b[0], dz = a[1] - b[1], l = Math.hypot(dx, dz);
+      if (l > 1e-3) { nx = -dz / l * C.width / 2; nz = dx / l * C.width / 2; }
+      const g = (1 - clamp((now - p[i][2]) / this.life, 0, 1)) ** 1.5 * C.brightness * k;
+      position.setXYZ(i * 2, p[i][0] - nx, C.height, p[i][1] - nz); position.setXYZ(i * 2 + 1, p[i][0] + nx, C.height, p[i][1] + nz);
+      glow.setX(i * 2, g); glow.setX(i * 2 + 1, g);
+    }
+    this.geo.setDrawRange(0, Math.max(0, p.length - 1) * 6);
+    position.needsUpdate = glow.needsUpdate = true;
   }
   dispose() { scene.remove(this.mesh); this.geo.dispose(); this.mesh.material.dispose(); }
 }
+// trails left behind by destroyed tanks finish fading on their own
+const leftovers = [];
+export const leaveTrail = trail => leftovers.push(trail);
+export function fadeTrails() {
+  for (let i = leftovers.length - 1; i >= 0; i--) {
+    const t = leftovers[i]; t.draw();
+    if (!t.pts.length || G.time - t.pts[0][2] > t.life) { t.dispose(); leftovers.splice(i, 1); }
+  }
+}
+export function clearTrails() { for (const t of leftovers.splice(0)) t.dispose(); }
 
 // the player's own tank
 P.tank = makeTank(0x46f2ff); P.trail = new Trail(0x46f2ff, CONFIG.trail.player);

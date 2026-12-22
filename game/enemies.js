@@ -1,7 +1,7 @@
 import { CONFIG, DIFF, HOVER } from './config.js';
 import { TAU, headTo, angDiff, fwdX, fwdZ, lerp, clamp } from './core.js';
 import { scene } from './stage.js';
-import { makeTank, Trail } from './tanks.js';
+import { makeTank, Trail, leaveTrail } from './tanks.js';
 import { explode } from './effects.js';
 import { SFX } from './sound.js';
 import { G, P } from './state.js';
@@ -33,7 +33,6 @@ export function spawnEnemy(rand = G.rand, far = false) {
     wx: p[0], wz: p[1], alert: 0, strafe: rand() < 0.5 ? 1 : -1, strafeT: 2, hitT: 0, phase: rand() * TAU, stuck: 0,
     spd: T.speed * Math.min(E.maxSpeedBoost, 1 + (lv - 1) * E.speedPerLevel) * DIFF[G.diff].spd, acc: Math.max(E.sharpestAim, T.tol * E.aimPerLevel ** (lv - 1) * DIFF[G.diff].acc), cdMul: Math.max(E.fastestFire, E.fireRatePerLevel ** (lv - 1) * DIFF[G.diff].cd)
   };
-  e.trail.reset(e.x, HOVER, e.z);
   G.enemies.push(e);
 }
 
@@ -111,7 +110,7 @@ export function killEnemy(e) {
   G.kills++;
   explode(e.x, e.z, e.T.color, e.type === 'warden'); SFX.boom(e.type === 'warden');
   const kp = e.T.pts * (1 + Math.floor(G.level / CONFIG.scoring.killLevelStep)); G.score += kp; G.pts.kills += kp;
-  scene.remove(e.tank.g); e.trail.dispose(); G.enemies.splice(G.enemies.indexOf(e), 1);
+  scene.remove(e.tank.g); leaveTrail(e.trail); G.enemies.splice(G.enemies.indexOf(e), 1);
   const r = G.rand();
   if (r < CONFIG.enemies.dropChance * DIFF[G.diff].items) G.items.push(makeItem(r < 0.2 ? 'shield' : 'rapid', e.x, e.z));
   updateHud();

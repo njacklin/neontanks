@@ -89,11 +89,22 @@ export const CONFIG = {
     survivalPerSecond: 5                   // times the difficulty's survival multiplier
   },
   trail: {
-    player: { points: 18, life: 0.45 },   // how many trail segments, and seconds before a segment fades out
-    enemy: { points: 22, life: 0.8 },
-    spacing: 0.7,                          // distance driven before a new segment starts
-    brightness: 0.75,                      // glow strength at the newest end
-    bottom: -0.5, top: 0.25                // ribbon height around the tank's hover line
+    // life: seconds before a stretch of trail fades out. Enemy trails linger, so it's easy to spot where they've been.
+    // spacing: distance driven before a new point is laid down
+    // points: the most a trail can hold, enough for the fastest tank (life x top speed / spacing)
+    player: { life: 2.5, spacing: 1.2, points: 160 },
+    enemy: { life: 9, spacing: 2, points: 360 },
+    width: 1.3, height: 0.1,               // a flat ribbon, lying just above the floor
+    brightness: 0.9                        // glow strength at the newest end
+  },
+  // the dashed line that shows a lost player the way
+  tether: {
+    after: 30,                             // seconds without a core before it shows up
+    width: 1.6, height: 0.12,
+    dash: 4,                               // length of each dash, and of each gap
+    flow: 5,                               // how fast the dashes drift toward the target
+    fadeIn: 1.2,                           // seconds to appear
+    glow: [1.1, 3], pulse: 1.6             // brightness swings between these, once every `pulse` seconds
   },
   weapon: {
     recharge: 0.45,      // seconds for the energy cannon to recharge after a semi-auto shot

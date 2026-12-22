@@ -72,3 +72,35 @@ export function neonMaterial(color, { width = 0.04, min = 0.9, max = 1.25, opaci
 export const neonLines = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.renderOrder = 1; return m; };
 // a color pushed past full brightness, so it glows
 export const hdr = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
+
+// ---------- ribbons on the floor ----------
+// Flat glowing strips for tank trails and the tether. Each point along a ribbon has two corners, one per side.
+export function ribbonGeometry(points) {
+  const g = new THREE.BufferGeometry(), side = new Float32Array(points * 2), idx = [];
+  for (let i = 0; i < points; i++) { side[i * 2] = -1; side[i * 2 + 1] = 1; if (i) { const o = i * 2; idx.push(o - 2, o - 1, o, o - 1, o + 1, o); } }
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(points * 6), 3));
+  g.setAttribute('side', new THREE.BufferAttribute(side, 1));
+  g.setAttribute('along', new THREE.BufferAttribute(new Float32Array(points * 2), 1)); // distance along the ribbon, for dashes
+  g.setAttribute('glow', new THREE.BufferAttribute(new Float32Array(points * 2), 1));  // brightness
+  g.setIndex(idx); return g;
+}
+// dash: the length of each dash and each gap, or 0 for a solid ribbon
+export const ribbonMaterial = (color, dash = 0) => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  uniforms: { uColor: { value: new THREE.Color(color) }, uDash: { value: dash }, uShift: { value: 0 }, uFog: { value: scene.fog.density } },
+  vertexShader: `
+    attribute float side, along, glow; varying float vSide, vAlong, vGlow, vDist;
+    void main(){ vec4 p=modelViewMatrix*vec4(position,1.0); vSide=side; vAlong=along; vGlow=glow; vDist=-p.z; gl_Position=projectionMatrix*p; }`,
+  fragmentShader: `
+    uniform vec3 uColor; uniform float uDash, uShift, uFog; varying float vSide, vAlong, vGlow, vDist;
+    void main(){
+      float e=1.0-vSide*vSide, a=e*e*vGlow;
+      if(uDash>0.0){
+        // on for half of every dash-and-gap, with edges smoothed to about a pixel
+        float s=(vAlong+uShift)/(uDash*2.0), d=abs(fract(s)-0.5)*2.0;
+        a*=clamp((0.5-d)/max(fwidth(s)*2.0,1e-4)+0.5,0.0,1.0);
+      }
+      float f=uFog*vDist;
+      gl_FragColor=vec4(uColor*a*exp(-f*f),a);
+    }`
+});

@@ -5,7 +5,7 @@ import { camera } from './stage.js';
 import { G, P } from './state.js';
 
 // ---------- visuals sync ----------
-export function syncTank(tank, trail, x, z, h, turnV, t, phase, alpha = 1) {
+export function syncTank(tank, trail, x, z, h, turnV, t, phase, alpha = 1, trailAlpha = 1) {
   const bob = Math.sin(t * 2.2 + phase) * 0.18;
   tank.g.position.set(x, HOVER + bob, z); tank.g.rotation.y = h;
   tank.body.rotation.z = lerp(tank.body.rotation.z, clamp(turnV, -2.5, 2.5) * 0.12, 0.15);
@@ -13,8 +13,7 @@ export function syncTank(tank, trail, x, z, h, turnV, t, phase, alpha = 1) {
   tank.core.rotation.y = t * 3;
   tank.pool.position.y = (0.08 - tank.g.position.y) / tank.g.scale.y;
   tank.bodyMat.opacity = alpha; tank.edgeMat.opacity = alpha; tank.halo.material.opacity = 0.2 * alpha; tank.pool.material.opacity = 0.3 * alpha;
-  trail.push(x + Math.sin(h) * 1.4, HOVER + bob, z + Math.cos(h) * 1.4);
-  trail.write(alpha);
+  trail.push(x, z); trail.draw(trailAlpha);
 }
 const camPos = new THREE.Vector3(0, 30, 150), camLook = new THREE.Vector3();
 let camFit = 1;
